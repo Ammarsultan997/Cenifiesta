@@ -1,0 +1,181 @@
+@startuml CineFiesta_Database_Schema
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam linetype ortho
+skinparam shadowing false
+
+title Figure 5 – Database schema of the CineFiesta system (ER diagram)
+
+entity "branch" as branch {
+  * branch_id : INT <<PK>>
+  --
+  branch_name : VARCHAR(255)
+  address : VARCHAR(255)
+}
+
+entity "salle" as salle {
+  * salle_id : INT <<PK>>
+  --
+  salle_name : VARCHAR(255)
+  total_seats : INT
+  branch_id : INT <<FK>>
+}
+
+entity "seat" as seat {
+  * seat_id : INT <<PK>>
+  --
+  seat_number : VARCHAR(255)
+  row_index : INT
+  col_index : INT
+  seat_state : VARCHAR(255)
+  reserved_at : DATETIME
+  reserved_by_user_name : VARCHAR(255)
+  salle_id : INT <<FK>>
+}
+
+entity "film" as film {
+  * film_id : INT <<PK>>
+  --
+  movie_name : VARCHAR(255)
+  genre : VARCHAR(255)
+  director : VARCHAR(255)
+  actors : VARCHAR(255)
+  language : VARCHAR(255)
+  description : VARCHAR(255)
+  duration : VARCHAR(255)
+}
+
+entity "movie_poster" as movie_poster {
+  * poster_id : BIGINT <<PK>>
+  --
+  name : VARCHAR(255)
+  type : VARCHAR(255)
+  pic : MEDIUMBLOB
+}
+
+entity "film_posters" as film_posters {
+  * film_id : INT <<PK,FK>>
+  * poster_id : BIGINT <<PK,FK>>
+}
+
+entity "movie_tickets" as movie_tickets {
+  * ticket_id : INT <<PK>>
+  --
+  actual_price : DECIMAL(10,2)
+  discounted_price : DECIMAL(10,2)
+  show_time : DATETIME
+  film_id : INT <<FK>>
+  salle_id : INT <<FK>>
+}
+
+entity "users" as users {
+  * user_name : VARCHAR(255) <<PK>>
+  --
+  full_name : VARCHAR(255)
+  userpassword : VARCHAR(255)
+  enabled : BIT(1)
+}
+
+entity "role" as role {
+  * role_name : VARCHAR(255) <<PK>>
+  --
+  role_description : VARCHAR(255)
+}
+
+entity "user_role" as user_role {
+  * user_id : VARCHAR(255) <<PK,FK>>
+  * role_id : VARCHAR(255) <<PK,FK>>
+}
+
+entity "cart" as cart {
+  * cart_id : INT <<PK>>
+  --
+  movie_ticket_ticket_id : INT <<FK>>
+  user_user_name : VARCHAR(255) <<FK>>
+}
+
+entity "order_detail" as order_detail {
+  * order_id : INT <<PK>>
+  --
+  order_amount : DECIMAL(10,2)
+  order_status : VARCHAR(255)
+  order_date : DATETIME
+  contact_email : VARCHAR(255)
+  ticket_active : BIT(1)
+  transaction_id : VARCHAR(255)
+  qr_code_image_base64 : LONGTEXT
+  movie_ticket_ticket_id : INT <<FK>>
+  user_user_name : VARCHAR(255) <<FK>>
+}
+
+entity "order_detail_seats" as ods {
+  * order_id : INT <<PK,FK>>
+  * seat_id : INT <<PK,FK>>
+}
+
+entity "payment" as payment {
+  * payment_id : INT <<PK>>
+  --
+  order_id : INT <<FK>>
+  amount : DECIMAL(10,2)
+  payment_status : VARCHAR(50)
+  payment_method : VARCHAR(50)
+  transaction_id : VARCHAR(255)
+  payment_date : DATETIME
+  created_at : DATETIME
+}
+
+entity "film_review" as film_review {
+  * review_id : INT <<PK>>
+  --
+  film_id : INT <<FK>>
+  user_name : VARCHAR(255) <<FK>>
+  stars : INT
+  comment : VARCHAR(2000)
+  created_at : DATETIME
+}
+
+entity "manager_applications" as mgr_app {
+  * id : BIGINT <<PK>>
+  --
+  applicant_user_name : VARCHAR(255) <<FK>>
+  reviewed_by_user_name : VARCHAR(255) <<FK>>
+  display_full_name : VARCHAR(255)
+  email : VARCHAR(320)
+  phone : VARCHAR(64)
+  motivation : VARCHAR(4000)
+  status : VARCHAR(20)
+  approved_level : VARCHAR(20)
+  created_at : DATETIME
+  reviewed_at : DATETIME
+}
+
+branch ||--o{ salle
+salle ||--o{ seat
+salle ||--o{ movie_tickets
+film ||--o{ movie_tickets
+film ||--o{ film_posters
+movie_poster ||--o{ film_posters
+film ||--o{ film_review
+users ||--o{ film_review
+users ||--o{ cart
+movie_tickets ||--o{ cart
+users ||--o{ order_detail
+movie_tickets ||--o{ order_detail
+order_detail ||--o{ ods
+seat ||--o{ ods
+order_detail ||--o{ payment
+users ||--o{ user_role
+role ||--o{ user_role
+users ||--o{ mgr_app : applicant
+users ||--o{ mgr_app : reviewer
+
+note right of seat
+  seat_state / reserved_at:
+  short-term hold only.
+  Per-showtime booking via
+  order_detail + order_detail_seats
+  (validated in application layer).
+end note
+
+@enduml

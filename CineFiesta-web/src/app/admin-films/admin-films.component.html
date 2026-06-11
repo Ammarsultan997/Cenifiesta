@@ -1,0 +1,112 @@
+<div class="films-page">
+  <header class="films-header">
+    <div class="films-header__top">
+      <div class="films-header__text">
+        <h1 class="films-title">Films</h1>
+        <p class="films-subtitle">Manage your film catalog. Add posters and create showtimes from <strong>Add Showtimes</strong>.</p>
+      </div>
+      <button mat-raised-button color="primary" class="films-add-btn" (click)="addFilm()">
+        <mat-icon>add_circle</mat-icon> Add Film
+      </button>
+    </div>
+  </header>
+
+  <div class="films-body">
+    <div *ngIf="loading" class="films-loading">
+      <mat-spinner diameter="44"></mat-spinner>
+      <p>Loading films…</p>
+    </div>
+
+    <div *ngIf="!loading && films.length === 0" class="films-empty">
+      <mat-icon class="films-empty__icon">movie_filter</mat-icon>
+      <h2 class="films-empty__title">No films yet</h2>
+      <p class="films-empty__text">Add your first film to get started. You can add a poster and showtimes later.</p>
+      <button mat-raised-button color="primary" (click)="addFilm()" class="films-empty__btn">
+        <mat-icon>add</mat-icon> Add Film
+      </button>
+    </div>
+
+    <ng-container *ngIf="!loading && films.length > 0">
+      <div class="films-toolbar">
+        <span class="films-count">{{ films.length }} film{{ films.length === 1 ? '' : 's' }}</span>
+      </div>
+
+      <!-- Desktop: table -->
+      <div class="films-table-wrap">
+        <table class="films-table">
+          <thead>
+            <tr>
+              <th class="films-table__poster">Poster</th>
+              <th class="films-table__title">Title</th>
+              <th class="films-table__genre">Genre</th>
+              <th class="films-table__director">Director</th>
+              <th class="films-table__actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of films">
+              <td class="films-table__poster">
+                <div class="poster-box" *ngIf="getPosterUrl(f); else noPoster">
+                  <img [src]="getPosterUrl(f)" [alt]="f.movieName" class="poster-box__img" loading="lazy">
+                </div>
+                <ng-template #noPoster>
+                  <div class="poster-box poster-box--empty">
+                    <mat-icon>image_not_supported</mat-icon>
+                    <span>No poster</span>
+                  </div>
+                </ng-template>
+              </td>
+              <td class="films-table__title">
+                <span class="film-title">{{ f.movieName || '—' }}</span>
+              </td>
+              <td class="films-table__genre">{{ f.genre || '—' }}</td>
+              <td class="films-table__director">{{ f.director || '—' }}</td>
+              <td class="films-table__actions">
+                <div class="action-btns">
+                  <button mat-icon-button (click)="editFilm(f.filmId)" title="Edit film" aria-label="Edit film" class="action-btn action-btn--edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button (click)="addShowtimesForFilm(f.filmId)" title="Add showtimes" aria-label="Add showtimes" class="action-btn action-btn--showtimes">
+                    <mat-icon>schedule</mat-icon>
+                  </button>
+                  <button mat-icon-button (click)="deleteFilm(f)" title="Delete film" aria-label="Delete film" class="action-btn action-btn--delete">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile: cards -->
+      <div class="films-cards">
+        <div *ngFor="let f of films" class="film-card">
+          <div class="film-card__poster" *ngIf="getPosterUrl(f); else noPosterCard">
+            <img [src]="getPosterUrl(f)" [alt]="f.movieName" loading="lazy">
+          </div>
+          <ng-template #noPosterCard>
+            <div class="film-card__poster film-card__poster--empty">
+              <mat-icon>image_not_supported</mat-icon>
+            </div>
+          </ng-template>
+          <div class="film-card__body">
+            <h3 class="film-card__title">{{ f.movieName || '—' }}</h3>
+            <p class="film-card__meta" *ngIf="f.genre || f.director">{{ f.genre || '—' }} · {{ f.director || '—' }}</p>
+            <div class="film-card__actions">
+              <button mat-stroked-button (click)="editFilm(f.filmId)" class="film-card__action">
+                <mat-icon>edit</mat-icon> Edit
+              </button>
+              <button mat-stroked-button (click)="addShowtimesForFilm(f.filmId)" class="film-card__action">
+                <mat-icon>schedule</mat-icon> Showtimes
+              </button>
+              <button mat-stroked-button (click)="deleteFilm(f)" class="film-card__action film-card__action--warn">
+                <mat-icon>delete</mat-icon> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

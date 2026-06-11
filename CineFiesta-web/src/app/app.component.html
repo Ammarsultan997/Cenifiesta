@@ -1,0 +1,38 @@
+<div class="app-container">
+  <div class="content-wrapper">
+    <app-header></app-header>
+    <router-outlet></router-outlet>
+  </div>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <span class="footer-logo-icon">🍿</span>
+            <span class="footer-brand-name">Cine<span class="footer-brand-highlight">Fiesta</span></span>
+          </div>
+          <p class="footer-tagline">Book your movie tickets online. Choose your film, pick your seats, and enjoy the show.</p>
+        </div>
+        <div class="footer-links">
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-list">
+            <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Schedule</a></li>
+            <li><a routerLink="/movies">Movies</a></li>
+            <li *ngIf="!isLoggedIn()"><a routerLink="/login">Login</a></li>
+            <li *ngIf="!isLoggedIn()"><a routerLink="/userReg">Register</a></li>
+            <li *ngIf="isLoggedIn()"><a routerLink="/myOrder">My Orders</a></li>
+            <li *ngIf="isLoggedIn()"><a routerLink="/cart">Cart</a></li>
+          </ul>
+        </div>
+        <div class="footer-about">
+          <h4 class="footer-heading">CineFiesta</h4>
+          <p class="footer-about-text">Your cinema booking platform. Browse showtimes, reserve seats, and manage your orders in one place.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copyright">© {{ currentYear }} CineFiesta. All rights reserved.</p>
+        <p class="footer-credit">Developed by Khushboo Sharma · FSD JG Nov 2022 Cohort 3</p>
+      </div>
+    </div>
+  </footer>
+</div>

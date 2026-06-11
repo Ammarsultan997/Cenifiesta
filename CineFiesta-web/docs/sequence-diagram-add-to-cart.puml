@@ -1,0 +1,62 @@
+@startuml AddToCart_Sequence_Success
+title Figure 7 – Sequence diagram for the successful "Add to Cart" scenario
+
+' Black & white (academic style)
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam LineColor black
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequenceArrowThickness 1
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceBoxBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam noteBorderColor black
+skinparam noteBackgroundColor white
+skinparam responseMessageBelowArrow true
+
+hide footbox
+
+actor "User" as user
+participant "Frontend\n(Angular)" as fe
+participant "Backend\n(Spring Boot API)" as be
+database "Database\n(MySQL)" as db
+
+user -> fe : Select showtime, click Add to cart
+activate fe
+
+fe -> be : GET /addToCart/{ticketId}\nAuthorization: Bearer JWT
+activate be
+
+be -> be : Validate JWT, resolve user
+
+be -> db : SELECT showtime and user
+activate db
+db --> be : Showtime and user data
+deactivate db
+
+be -> be : Create cart (user + showtime)
+
+be -> db : INSERT cart
+activate db
+db --> be : Cart saved
+deactivate db
+
+be --> fe : 200 OK + cart JSON
+deactivate be
+
+fe -> user : Show confirmation message
+deactivate fe
+
+note over user, db
+  Successful Add to Cart only.
+  Mock payment and checkout are separate flows.
+end note
+
+@enduml

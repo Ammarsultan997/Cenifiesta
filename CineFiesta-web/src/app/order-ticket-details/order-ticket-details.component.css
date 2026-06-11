@@ -1,0 +1,71 @@
+.order-ticket-card {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.order-ticket-card .card-header h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+.qr-image {
+  max-width: 200px;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.pending-timer {
+  color: var(--color-primary, #1976d2);
+  font-size: 0.95em;
+}
+
+.policy-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: rgba(25, 118, 210, 0.06);
+  border: 1px solid rgba(25, 118, 210, 0.2);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.policy-strip mat-icon {
+  color: #1976d2;
+  flex-shrink: 0;
+}
+
+.cancel-panel {
+  margin: 20px 0;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, #e0e0e0);
+  background: var(--color-bg-card, #fafafa);
+}
+
+.cancel-panel__title {
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+}
+
+.cancel-panel__ok {
+  color: #2e7d32;
+  margin-bottom: 12px;
+}
+
+.cancel-panel__block {
+  color: #c62828;
+  margin-bottom: 12px;
+}

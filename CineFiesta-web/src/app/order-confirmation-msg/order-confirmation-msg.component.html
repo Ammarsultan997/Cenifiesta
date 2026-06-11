@@ -1,0 +1,41 @@
+<div class="confirmation-container">
+  <div class="confirmation-card">
+    <div class="confirmation-icon">
+      <mat-icon>check_circle</mat-icon>
+    </div>
+
+    <h1 class="confirmation-title">Order Placed Successfully!</h1>
+
+    <ng-container *ngIf="loading">
+      <p class="confirmation-message">Loading order details...</p>
+    </ng-container>
+
+    <ng-container *ngIf="!loading && orderDetails">
+      <div class="order-summary">
+        <p><strong>Order ID:</strong> {{ orderDetails.orderId }}</p>
+        <p><strong>Movie:</strong> {{ orderDetails.movieTicket?.movieName || '—' }}</p>
+        <p><strong>Show Time:</strong> {{ orderDetails.movieTicket?.showTime | date:'medium' }}</p>
+        <p><strong>Seats:</strong> {{ getSeatNumbers(orderDetails) }}</p>
+        <p><strong>Amount:</strong> {{ orderDetails.orderAmount | currency:'USD':'symbol' }}</p>
+      </div>
+      <div class="action-buttons">
+        <button mat-raised-button color="primary" class="action-button" [routerLink]="['/myOrder/order-ticket-details', orderDetails.orderId]">
+          <mat-icon>confirmation_number</mat-icon> View Ticket
+        </button>
+        <button mat-raised-button class="action-button" routerLink="/">
+          <mat-icon>home</mat-icon> Return to Home
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!loading && !orderDetails">
+      <p class="confirmation-message">
+        We will be delighted to welcome you here. Thank you for choosing
+        <span class="brand-highlight">CineFiesta</span>!
+      </p>
+      <button mat-raised-button color="primary" class="action-button" routerLink="/">
+        <mat-icon>home</mat-icon> Return to Home
+      </button>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+<div class="mgr-req-container">
+  <h1><mat-icon>how_to_reg</mat-icon> Manager applications</h1>
+  <p class="subtitle">Review requests from regular users. Approve as <strong>full</strong> manager (can add managers via User Management) or <strong>limited</strong> manager (no access to user/manager promotion).</p>
+
+  <mat-spinner *ngIf="loading" diameter="40" class="spinner"></mat-spinner>
+
+  <div *ngIf="!loading" class="table-wrapper">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Submitted</th>
+          <th>Username</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Motivation</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let app of applications">
+          <td>{{ app.createdAt | date:'short' }}</td>
+          <td>{{ app.applicantUserName }}</td>
+          <td>{{ app.displayFullName || '—' }}</td>
+          <td>{{ app.email }}</td>
+          <td>{{ app.phone || '—' }}</td>
+          <td class="motivation-cell">{{ app.motivation || '—' }}</td>
+          <td>
+            <span class="status" [class.pending]="isPending(app)">{{ app.status }}</span>
+            <span *ngIf="app.approvedLevel" class="level-badge">{{ app.approvedLevel }}</span>
+          </td>
+          <td class="actions">
+            <ng-container *ngIf="isPending(app)">
+              <button mat-raised-button color="primary" type="button"
+                [disabled]="busyId === app.id"
+                (click)="approve(app, 'FULL')">Approve full</button>
+              <button mat-raised-button color="accent" type="button"
+                [disabled]="busyId === app.id"
+                (click)="approve(app, 'LIMITED')">Approve limited</button>
+              <button mat-stroked-button type="button"
+                [disabled]="busyId === app.id"
+                (click)="reject(app)">Reject</button>
+            </ng-container>
+            <span *ngIf="!isPending(app)" class="muted">—</span>
+          </td>
+        </tr>
+        <tr *ngIf="applications.length === 0">
+          <td colspan="8" class="empty">No applications yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

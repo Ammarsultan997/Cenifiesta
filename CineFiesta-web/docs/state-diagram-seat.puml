@@ -1,0 +1,14 @@
+@startuml State_Seat
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 10
+skinparam padding 2
+
+title **State – Seat** (CineFiesta)
+
+[*] --> Available
+Available --> Reserved : reserve
+Reserved --> Available : release / expire
+Reserved --> Booked : place order
+Booked --> Available : cancel order
+
+@enduml

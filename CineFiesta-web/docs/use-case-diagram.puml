@@ -1,0 +1,122 @@
+@startuml CineFiesta_UseCase_Revised
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam usecase {
+  BackgroundColor #E8E8E8
+  BorderColor #333
+}
+skinparam actor {
+  BackgroundColor #FFF
+  BorderColor #333
+}
+
+title CineFiesta — Use Case Diagram (supervisor-aligned + manager applications & film reviews)
+
+left to right direction
+
+actor "Client" as Client
+actor "Admin" as Admin
+
+rectangle "CineFiesta System" {
+
+  ' ----- Client: only primary goals touch the actor -----
+  usecase "Authenticate" as UC_Auth
+  usecase "Browse Movies" as UC_Browse
+  usecase "View Movie Details" as UC_MovieDet
+  usecase "View Film Reviews" as UC_ViewReviews
+  usecase "Rate and Review Film" as UC_SubmitReview
+  usecase "Browse Showtimes" as UC_Showtimes
+  usecase "View Showtime Details" as UC_TixDet
+  usecase "Manage Cart" as UC_Cart
+  usecase "Book Ticket" as UC_Book
+  usecase "Select Seats" as UC_Seats
+  usecase "Place Order" as UC_Place
+  usecase "Pay for Order" as UC_Pay
+  usecase "View My Orders" as UC_MyOrd
+  usecase "View Order Ticket Details" as UC_OrdDet
+  usecase "Cancel Order" as UC_Cancel
+  usecase "Browse Branches" as UC_Branch
+  usecase "Apply for Manager Role" as UC_ApplyMgr
+
+  ' ----- Admin: standardized Manage* use cases -----
+  usecase "Manage Showtimes" as UC_ManST
+  usecase "View All Salles" as UC_Salles
+  usecase "Manage Tickets" as UC_ManTix
+  usecase "Manage Orders" as UC_ManOrd
+  usecase "Manage Films" as UC_ManFilm
+  usecase "Manage Salles" as UC_ManHall
+  usecase "Manage Users" as UC_ManUser
+  usecase "Review Manager Applications" as UC_RevMgrApp
+}
+
+' Client associations (primary goals only)
+Client --> UC_Auth
+Client --> UC_Browse
+Client --> UC_Cart
+Client --> UC_Book
+Client --> UC_MyOrd
+Client --> UC_Pay
+Client --> UC_Branch
+Client --> UC_ApplyMgr
+
+' Browsing: details and showtimes are part of the browse goal (include)
+UC_Browse ..> UC_MovieDet : <<include>>
+UC_Browse ..> UC_Showtimes : <<include>>
+UC_Showtimes ..> UC_TixDet : <<include>>
+
+' Film page: aggregated reviews are part of movie details; posting a review is optional (extend)
+UC_MovieDet ..> UC_ViewReviews : <<include>>
+UC_SubmitReview ..> UC_MovieDet : <<extend>>
+
+' Checkout: mandatory steps are included in Book Ticket (not UI page names)
+UC_Book ..> UC_Seats : <<include>>
+UC_Book ..> UC_Place : <<include>>
+UC_Place ..> UC_Pay : <<include>>
+
+' Pay from "My Orders" for a pending order is also a primary client goal (same Pay for Order use case)
+' (UML allows the same use case to participate in more than one scenario.)
+
+' Orders: details included; cancel is optional and extends the base use case
+' extend: arrow from optional (Cancel) toward base (View My Orders)
+UC_MyOrd ..> UC_OrdDet : <<include>>
+UC_Cancel ..> UC_MyOrd : <<extend>>
+
+' Admin associations (primary goals only)
+Admin --> UC_ManST
+Admin --> UC_ManTix
+Admin --> UC_ManOrd
+Admin --> UC_ManFilm
+Admin --> UC_ManHall
+Admin --> UC_ManUser
+Admin --> UC_RevMgrApp
+
+' Manage Showtimes includes consulting halls (screening / hall context)
+UC_ManST ..> UC_Salles : <<include>>
+
+' Manager pipeline: application is a client goal; approval extends broader user administration (optional branch)
+UC_RevMgrApp ..> UC_ManUser : <<extend>>
+
+note right of UC_Book
+  **Supervisor alignment**
+  • No "Proceed to Checkout", "View Home", or "Payment Result Success-Cancel-Error".
+  • **Pay for Order** is one process (outcomes are internal, not separate use cases).
+  • **Book Ticket** = checkout goal; seats, place order, and payment are **<<include>>** where payment is mandatory after order placement in your flow.
+end note
+
+note bottom of UC_ManOrd
+  **Manage Orders** consolidates list, search/filter, and **Update Order Status** (internal to the goal).
+end note
+
+note bottom of UC_ApplyMgr
+  **Apply for Manager Role**: submit request (e.g. motivation, contact). In the app this is limited to the **User** role; **Authenticate** is a precondition.
+end note
+
+note bottom of UC_RevMgrApp
+  **Review Manager Applications**: main admin reviews pending requests and assigns **ManagerFull** or **ManagerLimited**. **<<extend>> Manage Users** = optional extension of user/role administration.
+end note
+
+note right of UC_SubmitReview
+  **Rate and Review Film**: subscriber star rating (1–5) + comment; **<<extend>>** = optional after opening **View Movie Details** (typically requires authentication).
+end note
+
+@enduml

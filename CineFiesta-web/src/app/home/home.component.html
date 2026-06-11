@@ -1,0 +1,116 @@
+<div class="bg">
+  <!-- Hero with background image and overlay text -->
+  <section class="hero-banner" role="banner">
+    <div class="hero-background" [style.backgroundImage]="'url(assets/Images/ss.jpg)'" aria-hidden="true"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Welcome to CineFiesta</p>
+      <h1 class="hero-title">Your next favourite night out</h1>
+      <p class="hero-tagline">Book the best seats, catch the latest films, and enjoy the big screen with family and friends.</p>
+      <a routerLink="/movies" class="hero-cta">Browse movies</a>
+    </div>
+  </section>
+
+  <!-- Films carousel -->
+  <section class="carousel-section" aria-label="Now showing">
+    <div class="container">
+      <h2 class="carousel-heading">Now showing</h2>
+      <p class="carousel-sub">All films with showtimes in the next 30 days</p>
+      <p *ngIf="!carouselLoading && movieCards.length > 0 && movieCards[0].showtimeCount === 0" class="carousel-hint">No showtimes in the next 30 days. Add showtimes in Admin → Add Showtimes.</p>
+      <div *ngIf="carouselLoading" class="carousel-loading">Loading films…</div>
+      <div *ngIf="!carouselLoading && movieCards.length === 0" class="carousel-empty">No films in the catalog. Add films in Admin → Films.</div>
+      <div *ngIf="!carouselLoading && movieCards.length > 0" class="films-carousel-wrapper">
+        <div id="filmsCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+          <div class="carousel-inner">
+            <div *ngFor="let slide of getCarouselSlides(); let i = index" class="carousel-item" [class.active]="i === 0">
+              <div class="carousel-film-row">
+                <div *ngFor="let card of slide" class="carousel-film-card" (click)="goToFilmDetails(card)">
+                  <div class="carousel-poster-wrap">
+                    <img [src]="getPosterUrlForCard(card)" [alt]="card.movieName" class="carousel-poster">
+                  </div>
+                  <h3 class="carousel-film-title">{{ card.movieName }}</h3>
+                  <p class="carousel-film-meta">{{ card.showtimeCount === 0 ? 'No showtimes scheduled' : 'Plays ' + card.showtimeCount + ' time' + (card.showtimeCount === 1 ? '' : 's') }}</p>
+                  <span class="carousel-film-link">View details</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#filmsCarousel" data-bs-slide="prev" aria-label="Previous">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#filmsCarousel" data-bs-slide="next" aria-label="Next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schedule section -->
+  <div class="schedule-section">
+  <div class="container">
+    <!-- Branch selector -->
+    <div class="branch-selector" *ngIf="branches.length > 0">
+      <label class="branch-label">Branch:</label>
+      <div class="branch-buttons">
+        <button type="button"
+                class="branch-btn"
+                [class.selected]="selectedBranchId === null"
+                (click)="selectBranch(null)">
+          All branches
+        </button>
+        <button *ngFor="let b of branches"
+                type="button"
+                class="branch-btn"
+                [class.selected]="selectedBranchId === b.branchId"
+                (click)="selectBranch(b.branchId)">
+          {{ b.branchName }}
+        </button>
+      </div>
+    </div>
+    <!-- Day selector -->
+    <div class="day-selector">
+      <button *ngFor="let day of days"
+              type="button"
+              class="day-btn"
+              [class.selected]="day.dateStr === selectedDateStr"
+              (click)="selectDay(day.dateStr)">
+        {{ day.label }}
+      </button>
+    </div>
+    <h2>Films for {{ selectedDateStr }}</h2>
+    <p *ngIf="selectedBranchId != null" class="filter-hint">Branch: {{ getSelectedBranchName() }}</p>
+    <p *ngIf="filterMovieName" class="filter-hint">Showing only: {{ filterMovieName }}</p>
+    <div *ngIf="loading" class="loading">Loading showtimes…</div>
+    <div *ngIf="!loading && movieGroups.length === 0" class="no-results">
+      No showtimes for this day{{ selectedBranchId != null ? ' at this branch' : '' }}.
+    </div>
+    <!-- One row per movie: poster + title + showtime buttons -->
+    <div *ngFor="let group of movieGroups" class="schedule-row">
+      <div class="movie-poster-cell">
+        <div class="poster-wrap">
+          <img [src]="getPosterUrlForGroup(group)" [alt]="group.movieName" class="movie-poster">
+        </div>
+      </div>
+      <div class="movie-info-cell">
+        <h3 class="movie-title">{{ group.movieName }}</h3>
+        <p class="play-count-today">Plays {{ group.showtimes.length }} time{{ group.showtimes.length === 1 ? '' : 's' }} on this day</p>
+        <a class="film-details-link" [routerLink]="['/movies/film']" [queryParams]="filmDetailParamsForGroup(group)">View film details</a>
+        <div class="showtime-buttons">
+          <div *ngFor="let t of group.showtimes" class="showtime-item">
+            <div class="showtime-info">
+              <span class="time">{{ getTimeLabel(t) }}</span>
+              <span class="price">{{ t.discountedPrice | currency:'USD':'symbol' }}</span>
+              <span class="branch-screen" *ngIf="getBranchScreenLabel(t)">{{ getBranchScreenLabel(t) }}</span>
+            </div>
+            <div class="showtime-actions">
+              <button type="button" class="showtime-btn" (click)="onShowtimeClick(t.ticketId)">Book seats</button>
+              <button type="button" class="showtime-btn showtime-btn-cart" (click)="addToCart(t.ticketId)">Add to cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>

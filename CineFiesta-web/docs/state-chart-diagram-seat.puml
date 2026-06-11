@@ -1,0 +1,23 @@
+@startuml Seat_StateChart
+' Clean draw.io style: crisp lines, no sketch effect
+skinparam backgroundColor white
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam StateBackgroundColor white
+skinparam StateBorderColor black
+skinparam ArrowColor black
+
+title Seat state chart
+
+state "Available" as AVAILABLE
+state "Reserved" as RESERVED
+state "Booked" as BOOKED
+
+[*] --> AVAILABLE
+
+AVAILABLE --> RESERVED : User reserves seat
+RESERVED --> AVAILABLE : User releases seat or reservation expired
+RESERVED --> BOOKED : Order placed
+BOOKED --> AVAILABLE : Order canceled, seats released
+
+@enduml

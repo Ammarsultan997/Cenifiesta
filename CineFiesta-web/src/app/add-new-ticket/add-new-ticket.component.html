@@ -1,0 +1,85 @@
+<div class="bg">
+    <div class="container mt-3 p-5 custom-container">
+        <div class="card p-4 custom-card">
+            <div class="page-header">
+                <h1 class="form-title">Add Showtimes</h1>
+                <p class="page-description">Add one or more showtimes for an existing film. Select the film, screen (salle), and set date/time(s) and price.</p>
+            </div>
+
+            <form #ticketForm="ngForm" (ngSubmit)="onSubmit(ticketForm)" class="ticket-form">
+                <div *ngIf="successMessage" class="alert alert-success" role="alert">
+                    <mat-icon class="alert-icon">check_circle</mat-icon>
+                    {{ successMessage }}
+                </div>
+                <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+                    <mat-icon class="alert-icon">error</mat-icon>
+                    {{ errorMessage }}
+                </div>
+
+                <section class="form-section">
+                    <h2 class="section-title">Film and showtimes</h2>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Film</mat-label>
+                        <mat-select [(ngModel)]="selectedFilmId" name="selectedFilmId" [disabled]="isLoadingFilms">
+                            <mat-option [value]="null">Select a film</mat-option>
+                            <mat-option *ngFor="let f of films" [value]="f.filmId">{{ f.movieName }}</mat-option>
+                        </mat-select>
+                        <mat-hint *ngIf="films.length === 0 && !isLoadingFilms">No films yet. Add a film from <strong>Add Film</strong> or <strong>Films</strong>, then come back to add showtimes.</mat-hint>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-100 screen-select-field">
+                        <mat-label>Screen</mat-label>
+                        <mat-select [(ngModel)]="selectedSalleId" name="selectedSalleId" [disabled]="isLoadingSalles"
+                            placeholder="Select a screen" aria-label="Select screen by branch">
+                            <mat-option [value]="null">— Select a screen —</mat-option>
+                            <mat-optgroup *ngFor="let group of sallesByBranch" [label]="group.branchName">
+                                <mat-option *ngFor="let s of group.salles" [value]="s.salleId">{{ getSalleDisplayName(s) }}</mat-option>
+                            </mat-optgroup>
+                        </mat-select>
+                        <mat-hint *ngIf="salles.length === 0 && !isLoadingSalles">No screens in the system. Add screens (salles) first.</mat-hint>
+                        <mat-hint *ngIf="salles.length > 0 && !isLoadingSalles && sallesByBranch.length > 1">Screens are grouped by branch.</mat-hint>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Price per ticket</mat-label>
+                        <input matInput type="number" [(ngModel)]="bulkDiscountedPrice" name="bulkDiscountedPrice" min="0" step="0.01" placeholder="0.00">
+                        <mat-hint>Amount customers will pay (e.g. 12.00)</mat-hint>
+                    </mat-form-field>
+                    <div class="showtimes-add-section">
+                        <h3 class="showtimes-list-title">Showtimes</h3>
+                        <div class="showtimes-add-row">
+                            <mat-form-field appearance="outline" class="showtime-picker">
+                                <mat-label>Date & time</mat-label>
+                                <input matInput type="datetime-local" [(ngModel)]="newBulkShowtime" name="newBulkShowtime"
+                                    placeholder="Pick or type date and time">
+                                <mat-hint>Use the calendar icon to pick, or type (e.g. 2025-02-01T14:00)</mat-hint>
+                            </mat-form-field>
+                            <button type="button" mat-raised-button color="accent" class="add-showtime-btn" (click)="addBulkShowtime()" [disabled]="!newBulkShowtime">
+                                Add
+                            </button>
+                        </div>
+                        <ul class="showtimes-list" *ngIf="bulkShowtimeEntries.length > 0">
+                            <li *ngFor="let entry of bulkShowtimeEntries; let i = index" class="showtime-list-item">
+                                <span class="showtime-list-text">{{ formatShowtimeForDisplay(entry) }}</span>
+                                <button type="button" mat-icon-button color="warn" class="showtime-remove-btn" (click)="removeBulkShowtime(i)" aria-label="Remove">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </li>
+                        </ul>
+                        <p *ngIf="bulkShowtimeEntries.length === 0" class="showtimes-empty">Add at least one date and time above.</p>
+                    </div>
+                </section>
+
+                <div *ngIf="salleError" class="alert alert-danger" role="alert">
+                    <mat-icon class="alert-icon">error</mat-icon>
+                    {{ salleError }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" mat-raised-button color="primary" class="action-button btn-primary"
+                        [disabled]="isLoadingSalles || isLoadingFilms || submitting || bulkShowtimeEntries.length === 0 || selectedFilmId == null || selectedSalleId == null">
+                        {{ submitting ? 'Creating…' : 'Create showtimes' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

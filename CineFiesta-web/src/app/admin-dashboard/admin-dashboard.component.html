@@ -1,0 +1,271 @@
+<!-- Loading state -->
+<div class="dashboard-loading" *ngIf="loading && !stats">
+  <mat-spinner diameter="48"></mat-spinner>
+  <p class="dashboard-loading-text">Loading dashboard...</p>
+</div>
+
+<div class="dashboard" *ngIf="!loading || stats">
+  <header class="dashboard-header">
+    <h1 class="dashboard-title">Admin Dashboard</h1>
+    <p class="dashboard-subtitle">Overview of revenue, orders, subscriber ratings, and occupancy</p>
+  </header>
+
+  <!-- Subscriber review insights -->
+  <section class="dashboard-section" *ngIf="reviewInsights">
+    <div class="section-card">
+      <div class="section-card__header">
+        <mat-icon class="section-card__header-icon">star</mat-icon>
+        <h2 class="section-card__title">Subscriber ratings (film reviews)</h2>
+        <p class="section-card__subtitle">Based on logged-in users’ 1–5 star reviews on film pages</p>
+      </div>
+      <div class="section-card__body">
+        <div class="review-summary" *ngIf="reviewInsights.totalSubscriberReviews > 0">
+          <div class="review-summary__item">
+            <span class="review-summary__label">Total reviews</span>
+            <span class="review-summary__value">{{ reviewInsights.totalSubscriberReviews | number }}</span>
+          </div>
+          <div class="review-summary__item">
+            <span class="review-summary__label">Films with reviews</span>
+            <span class="review-summary__value">{{ reviewInsights.filmsWithReviews | number }}</span>
+          </div>
+          <div class="review-summary__item" *ngIf="reviewInsights.overallAverageStars != null">
+            <span class="review-summary__label">Site-wide average</span>
+            <span class="review-summary__value">{{ reviewInsights.overallAverageStars }} / 5</span>
+          </div>
+        </div>
+        <div class="review-highlights" *ngIf="reviewInsights.highestRated">
+          <a class="review-highlight review-highlight--high" [routerLink]="['/movies/film']" [queryParams]="{ filmId: reviewInsights.highestRated.filmId, name: reviewInsights.highestRated.movieName }">
+            <mat-icon>trending_up</mat-icon>
+            <span class="review-highlight__label">Highest-rated (avg.)</span>
+            <span class="review-highlight__title">{{ reviewInsights.highestRated.movieName }}</span>
+            <span class="review-highlight__meta">{{ reviewInsights.highestRated.averageStars }} / 5 · {{ reviewInsights.highestRated.reviewCount }} review(s)</span>
+          </a>
+          <a class="review-highlight review-highlight--low" *ngIf="reviewInsights.lowestRated" [routerLink]="['/movies/film']" [queryParams]="{ filmId: reviewInsights.lowestRated.filmId, name: reviewInsights.lowestRated.movieName }">
+            <mat-icon>trending_down</mat-icon>
+            <span class="review-highlight__label">Lowest-rated (avg.)</span>
+            <span class="review-highlight__title">{{ reviewInsights.lowestRated.movieName }}</span>
+            <span class="review-highlight__meta">{{ reviewInsights.lowestRated.averageStars }} / 5 · {{ reviewInsights.lowestRated.reviewCount }} review(s)</span>
+          </a>
+          <a class="review-highlight review-highlight--popular" *ngIf="reviewInsights.mostReviewedFilm" [routerLink]="['/movies/film']" [queryParams]="{ filmId: reviewInsights.mostReviewedFilm.filmId, name: reviewInsights.mostReviewedFilm.movieName }">
+            <mat-icon>forum</mat-icon>
+            <span class="review-highlight__label">Most reviewed</span>
+            <span class="review-highlight__title">{{ reviewInsights.mostReviewedFilm.movieName }}</span>
+            <span class="review-highlight__meta">{{ reviewInsights.mostReviewedFilm.reviewCount }} review(s) · avg. {{ reviewInsights.mostReviewedFilm.averageStars }} / 5</span>
+          </a>
+        </div>
+        <div class="empty-state empty-state--inline" *ngIf="!reviewInsights.totalSubscriberReviews">
+          <mat-icon>rate_review</mat-icon>
+          <p>No subscriber film reviews yet. Reviews appear when users rate films on movie detail pages.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats cards -->
+  <section class="dashboard-stats" *ngIf="stats">
+    <div class="stat-card stat-card--revenue">
+      <div class="stat-card__icon">
+        <mat-icon>trending_up</mat-icon>
+      </div>
+      <div class="stat-card__content">
+        <span class="stat-card__label">Total Revenue</span>
+        <span class="stat-card__value">{{ stats.totalRevenue | currency:'USD':'symbol' }}</span>
+      </div>
+    </div>
+    <div class="stat-card stat-card--tickets">
+      <div class="stat-card__icon">
+        <mat-icon>confirmation_number</mat-icon>
+      </div>
+      <div class="stat-card__content">
+        <span class="stat-card__label">Tickets Sold</span>
+        <span class="stat-card__value">{{ stats.totalTicketsSold | number }}</span>
+      </div>
+    </div>
+    <div class="stat-card stat-card--movies">
+      <div class="stat-card__icon">
+        <mat-icon>movie</mat-icon>
+      </div>
+      <div class="stat-card__content">
+        <span class="stat-card__label">Total Movies</span>
+        <span class="stat-card__value">{{ stats.totalMovies | number }}</span>
+      </div>
+    </div>
+    <div class="stat-card stat-card--orders">
+      <div class="stat-card__icon">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div class="stat-card__content">
+        <span class="stat-card__label">Total Orders</span>
+        <span class="stat-card__value">{{ stats.totalOrders | number }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Revenue by period -->
+  <section class="dashboard-section dashboard-section--revenue">
+    <div class="section-card">
+      <div class="section-card__header">
+        <mat-icon class="section-card__header-icon">date_range</mat-icon>
+        <h2 class="section-card__title">Revenue by Period</h2>
+      </div>
+      <div class="section-card__body">
+        <div class="revenue-form">
+          <mat-form-field appearance="outline" class="revenue-form__field">
+            <mat-label>From date</mat-label>
+            <input matInput type="date" [(ngModel)]="revenueByPeriodFrom" placeholder="YYYY-MM-DD">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="revenue-form__field">
+            <mat-label>To date</mat-label>
+            <input matInput type="date" [(ngModel)]="revenueByPeriodTo" placeholder="YYYY-MM-DD">
+          </mat-form-field>
+          <button mat-raised-button color="primary" class="revenue-form__btn" (click)="loadRevenueByPeriod()">
+            <mat-icon>calculate</mat-icon> Get Revenue
+          </button>
+        </div>
+        <p class="revenue-error" *ngIf="revenueError">{{ revenueError }}</p>
+        <div class="revenue-result" *ngIf="revenueByPeriodResult !== null && !revenueError">
+          <span class="revenue-result__label">Revenue</span>
+          <span class="revenue-result__value">{{ revenueByPeriodResult | currency:'USD':'symbol' }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orders by status -->
+  <section class="dashboard-section" *ngIf="ordersByStatus">
+    <div class="section-card">
+      <div class="section-card__header">
+        <mat-icon class="section-card__header-icon">assignment</mat-icon>
+        <h2 class="section-card__title">Orders by Status</h2>
+      </div>
+      <div class="section-card__body">
+        <div class="status-chips">
+          <div class="status-chip status-chip--pending">
+            <mat-icon>schedule</mat-icon>
+            <span class="status-chip__label">Pending</span>
+            <span class="status-chip__value">{{ ordersByStatus.Pending }}</span>
+          </div>
+          <div class="status-chip status-chip--completed">
+            <mat-icon>check_circle</mat-icon>
+            <span class="status-chip__label">Completed</span>
+            <span class="status-chip__value">{{ ordersByStatus.Completed }}</span>
+          </div>
+          <div class="status-chip status-chip--canceled">
+            <mat-icon>cancel</mat-icon>
+            <span class="status-chip__label">Canceled</span>
+            <span class="status-chip__value">{{ ordersByStatus.Canceled }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two-column: Movie performance + Occupancy -->
+  <section class="dashboard-section dashboard-section--grid">
+    <div class="section-card section-card--table">
+      <div class="section-card__header">
+        <mat-icon class="section-card__header-icon">local_movies</mat-icon>
+        <h2 class="section-card__title">Tickets per Movie</h2>
+      </div>
+      <div class="section-card__body">
+        <div class="table-wrapper" *ngIf="moviePerformance.length">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Movie</th>
+                <th>Tickets Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of moviePerformance">
+                <td>{{ m.movieName }}</td>
+                <td>{{ m.ticketsSold | number }}</td>
+                <td>{{ m.revenue | currency:'USD':'symbol' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" *ngIf="!moviePerformance.length">
+          <mat-icon>movie_filter</mat-icon>
+          <p>No ticket data yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card section-card--table">
+      <div class="section-card__header">
+        <mat-icon class="section-card__header-icon">theaters</mat-icon>
+        <h2 class="section-card__title">Occupancy per Salle</h2>
+        <p class="section-card__subtitle">Seats sold vs capacity for the selected day</p>
+      </div>
+      <div class="section-card__body">
+        <div class="salle-toolbar">
+          <mat-form-field appearance="outline" class="salle-toolbar__field">
+            <mat-label>Date</mat-label>
+            <input matInput type="date" [(ngModel)]="salleOccupancyDate" (ngModelChange)="loadSallePerformance()" placeholder="YYYY-MM-DD">
+          </mat-form-field>
+          <button mat-stroked-button (click)="loadSallePerformance()">
+            <mat-icon>refresh</mat-icon> Refresh
+          </button>
+        </div>
+        <div class="table-wrapper" *ngIf="sallePerformance.length">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Salle</th>
+                <th>Booked / Capacity</th>
+                <th>Showtimes</th>
+                <th>Occupancy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of sallePerformance">
+                <td>{{ s.salleName }}</td>
+                <td>{{ s.bookedSeats }} / {{ s.capacitySlots != null ? s.capacitySlots : s.totalSeats }}</td>
+                <td>{{ s.showtimesCount != null ? s.showtimesCount : '–' }}</td>
+                <td><span class="occupancy-badge" [class.occupancy-badge--high]="s.occupancyPercent >= 70" [class.occupancy-badge--mid]="s.occupancyPercent >= 40 && s.occupancyPercent < 70" [class.occupancy-badge--low]="s.occupancyPercent < 40">{{ s.occupancyPercent }}%</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty-state" *ngIf="!sallePerformance.length">
+          <mat-icon>theaters</mat-icon>
+          <p>No salles for this date.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick actions -->
+  <section class="dashboard-section">
+    <div class="section-card">
+      <div class="section-card__header">
+        <mat-icon class="section-card__header-icon">bolt</mat-icon>
+        <h2 class="section-card__title">Quick Actions</h2>
+      </div>
+      <div class="section-card__body quick-actions">
+        <a routerLink="/admin/films" class="quick-action">
+          <mat-icon>movie</mat-icon>
+          <span class="quick-action__label">Films</span>
+          <span class="quick-action__desc">Manage film catalog</span>
+        </a>
+        <a routerLink="/addNewTicket" class="quick-action">
+          <mat-icon>schedule</mat-icon>
+          <span class="quick-action__label">Add Showtimes</span>
+          <span class="quick-action__desc">Create new showtimes</span>
+        </a>
+        <a routerLink="/showAllTickets" class="quick-action">
+          <mat-icon>list</mat-icon>
+          <span class="quick-action__label">Showtimes</span>
+          <span class="quick-action__desc">View all showtimes</span>
+        </a>
+        <a routerLink="/showAllOrder" class="quick-action">
+          <mat-icon>shopping_cart</mat-icon>
+          <span class="quick-action__label">All Orders</span>
+          <span class="quick-action__desc">View and manage orders</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

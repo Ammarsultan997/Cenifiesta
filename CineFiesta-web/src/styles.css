@@ -1,0 +1,587 @@
+/* =============================================================================
+   CineFiesta – Global Design System
+   Modern cinema UI: dark surfaces, gold/amber highlights, pink CTA
+   ============================================================================= */
+
+:root {
+  /* Colors – dark cinema theme (improved contrast for readability) */
+  --color-bg: #0d0d12;
+  --color-bg-elevated: #16161f;
+  --color-bg-card: rgba(255, 255, 255, 0.06);
+  --color-bg-card-hover: rgba(255, 255, 255, 0.1);
+  --color-surface: #1a1a24;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.18);
+
+  /* Text: primary = headings/key content, muted = secondary, dim = tertiary */
+  --color-text: #f4f4f8;
+  --color-text-muted: #d0d0dc;
+  --color-text-dim: #a8a8b4;
+
+  --color-primary: #e11d48;
+  --color-primary-hover: #be123c;
+  --color-primary-soft: rgba(225, 29, 72, 0.18);
+
+  --color-accent: #f5c542;
+  --color-accent-soft: rgba(245, 197, 66, 0.18);
+
+  --color-success: #22c55e;
+  --color-success-soft: rgba(34, 197, 94, 0.18);
+  --color-error: #ef4444;
+  --color-error-soft: rgba(239, 68, 68, 0.18);
+  --color-warning: #f59e0b;
+  --color-warning-soft: rgba(245, 158, 11, 0.18);
+
+  /* Typography */
+  --font-body: 'DM Sans', 'Roboto', system-ui, sans-serif;
+  --font-heading: 'Outfit', 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 24px rgba(225, 29, 72, 0.2);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --transition-fast: 0.15s var(--ease-out);
+  --transition-base: 0.25s var(--ease-out);
+  --transition-slow: 0.35s var(--ease-out);
+}
+
+/* Base */
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Media elements should never overflow on small screens */
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Long strings (order numbers, emails) should wrap instead of breaking layout */
+* {
+  overflow-wrap: anywhere;
+}
+
+/* Page wrapper – used by most pages */
+.bg {
+  background: var(--color-bg);
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Layout */
+.page-container,
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5);
+}
+
+/* Hero sections – shared */
+.hero-section {
+  text-align: center;
+  padding: clamp(36px, 6vw, 72px) var(--space-6);
+  /* Subtle cinema-style vignette + glow */
+  background:
+    radial-gradient(900px 360px at 50% -40px, rgba(245, 197, 66, 0.14) 0%, rgba(245, 197, 66, 0) 65%),
+    radial-gradient(900px 420px at 50% -120px, rgba(225, 29, 72, 0.10) 0%, rgba(225, 29, 72, 0) 65%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 35%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, var(--color-bg-elevated) 0%, var(--color-bg) 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero-section h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin: 0 0 8px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-shadow: 0 12px 44px rgba(0, 0, 0, 0.55);
+}
+
+.hero-section p {
+  font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
+  color: var(--color-text-muted);
+  margin: 0;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.55;
+}
+
+/* Buttons – shared */
+.btn-primary,
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-back {
+  background: var(--color-bg-card);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border-strong);
+}
+
+.btn-back:hover {
+  background: var(--color-accent-soft);
+}
+
+/* Cards */
+.card-surface {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.card-surface:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Loading & empty states – readable on dark */
+.loading,
+.no-results {
+  color: var(--color-text);
+  text-align: center;
+  padding: var(--space-12);
+  font-size: var(--text-base);
+}
+
+/* Form inputs – global overrides for consistency */
+input.form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+  background: var(--color-bg-elevated) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--color-text) !important;
+  padding: var(--space-3) var(--space-4) !important;
+  font-family: var(--font-body) !important;
+  transition: border-color var(--transition-fast) !important;
+}
+
+input:focus {
+  border-color: var(--color-primary) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-primary-soft) !important;
+}
+
+/* Angular Material overrides – high contrast on dark theme */
+.mat-raised-button.mat-primary,
+button[mat-raised-button].mat-primary {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+.mat-raised-button.mat-primary:hover,
+button[mat-raised-button].mat-primary:hover {
+  background: var(--color-primary-hover) !important;
+}
+
+/* Accent buttons – always readable (e.g. Make User, Make Admin) */
+.mat-raised-button.mat-accent,
+button[mat-raised-button][color="accent"] {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+.mat-raised-button.mat-accent:hover,
+button[mat-raised-button][color="accent"]:hover {
+  background: var(--color-primary-hover) !important;
+  color: #fff !important;
+}
+
+/* Stroked/outline buttons – always visible on dark (Back, Cancel, Refresh, filters) */
+.mat-stroked-button,
+button[mat-stroked-button] {
+  color: var(--color-text-muted) !important;
+  border-color: var(--color-border-strong) !important;
+}
+
+.mat-stroked-button:hover,
+button[mat-stroked-button]:hover {
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  background: var(--color-accent-soft) !important;
+}
+
+/* Form fields: clear outline (neutral when idle, primary on focus; error stays red) */
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: var(--color-border-strong) !important;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline-thick {
+  color: var(--color-border-strong) !important;
+}
+
+.mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick,
+.mat-form-field-appearance-outline.mat-form-field-can-float.mat-form-field-should-float .mat-form-field-outline-thick {
+  color: var(--color-primary) !important;
+}
+
+.mat-form-field-appearance-outline.mat-form-field-invalid .mat-form-field-outline-thick {
+  color: var(--color-error) !important;
+}
+
+.mat-form-field-label,
+.mat-form-field.mat-form-field-appearance-outline .mat-form-field-label,
+.mat-form-field .mat-input-element::placeholder {
+  color: var(--color-text-muted) !important;
+}
+
+.mat-form-field .mat-input-element {
+  color: var(--color-text) !important;
+  caret-color: var(--color-accent);
+}
+
+.mat-form-field-appearance-outline .mat-form-field-flex {
+  background: var(--color-bg) !important;
+}
+
+.mat-form-field-appearance-outline.mat-form-field-disabled .mat-form-field-flex {
+  background: var(--color-bg-elevated) !important;
+}
+
+.mat-select-value,
+.mat-select-placeholder,
+.mat-form-field .mat-select .mat-select-value {
+  color: var(--color-text) !important;
+}
+
+.mat-form-field .mat-select .mat-select-arrow {
+  color: var(--color-text-muted) !important;
+}
+
+.mat-form-field.mat-focused .mat-form-field-label {
+  color: var(--color-primary) !important;
+}
+
+.mat-form-field-hint-wrapper,
+.mat-form-field .mat-hint {
+  color: var(--color-text-muted) !important;
+}
+
+/* Radio buttons – readable labels on dark */
+.mat-radio-button .mat-radio-label-content,
+.mat-radio-button.mat-radio-checked .mat-radio-label-content {
+  color: var(--color-text) !important;
+}
+
+/* Checkboxes – readable labels on dark (fixes black/hidden text) */
+.mat-checkbox-layout,
+.mat-checkbox-label {
+  color: var(--color-text) !important;
+}
+
+.mat-checkbox-frame {
+  border-color: var(--color-border-strong) !important;
+}
+
+.mat-checkbox-checked.mat-primary .mat-checkbox-background,
+.mat-checkbox-indeterminate.mat-primary .mat-checkbox-background {
+  background-color: var(--color-primary) !important;
+}
+
+.mat-radio-outer-circle {
+  border-color: var(--color-border-strong) !important;
+}
+
+.mat-radio-button.mat-radio-checked .mat-radio-outer-circle {
+  border-color: var(--color-primary) !important;
+}
+
+.mat-radio-inner-circle {
+  background-color: var(--color-primary) !important;
+}
+
+/* Alerts – readable on dark */
+.alert {
+  background: var(--color-bg-card) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+
+.alert-success {
+  border-color: var(--color-success) !important;
+  color: var(--color-text) !important;
+}
+
+.alert-danger {
+  border-color: var(--color-error) !important;
+  color: var(--color-text) !important;
+}
+
+/* Cards and containers – no white flash; keep dark theme */
+.card {
+  background: var(--color-bg-elevated) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+
+.card .card-header {
+  background: var(--color-bg-card) !important;
+  color: var(--color-text) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+}
+
+.card .card-title,
+.card-header h5,
+.card-header h4,
+.card-header h3 {
+  color: var(--color-text) !important;
+}
+
+.card .card-body {
+  color: var(--color-text) !important;
+}
+
+.card .card-body p,
+.card .card-body .text-muted {
+  color: var(--color-text-muted) !important;
+}
+
+/* Tables – consistent dark theme, no white rows; always readable text */
+.table,
+.table-custom,
+.table-striped,
+.table-sm {
+  color: var(--color-text) !important;
+  background: var(--color-bg-elevated) !important;
+}
+
+.table th,
+.table-custom th,
+.table-striped th,
+.table-sm th {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+  border-color: var(--color-primary-hover) !important;
+}
+
+.table td,
+.table-custom td,
+.table-striped td,
+.table-sm td {
+  color: var(--color-text) !important;
+  border-color: var(--color-border) !important;
+  background: transparent !important;
+}
+
+.table tbody tr,
+.table-custom tbody tr,
+.table-striped tbody tr,
+.table-sm tbody tr,
+.card-body .table tbody tr,
+.card .table tbody tr,
+.table-wrapper .table tbody tr,
+.showtime-list .table tbody tr {
+  background: var(--color-bg-card) !important;
+}
+
+.table tbody tr:hover,
+.table-custom tbody tr:hover,
+.table-striped tbody tr:hover,
+.table-sm tbody tr:hover {
+  background: var(--color-bg-card-hover) !important;
+}
+
+.table tbody tr:nth-child(even),
+.table-striped tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.table tbody tr:nth-child(even):hover,
+.table-striped tbody tr:nth-child(even):hover {
+  background: var(--color-bg-card-hover) !important;
+}
+
+/* Card body – never white, so table containers stay dark */
+.card-body {
+  background: var(--color-bg-elevated) !important;
+}
+
+/* Buttons inside tables – always visible (no white btn + grey text) */
+.table button.mat-raised-button,
+.table-custom button.mat-raised-button,
+.table td button[mat-raised-button] {
+  color: #fff !important;
+}
+
+.table button.mat-raised-button:not([color]),
+.table-custom button.mat-raised-button:not([color]) {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+}
+
+/* Footer – always readable */
+.footer,
+.footer-bottom {
+  color: var(--color-text) !important;
+}
+
+/* Links – always visible and distinct */
+a:not(.nav-link):not(.dropdown-item):not(.btn-login):not(.hero-cta) {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:not(.nav-link):not(.dropdown-item):not(.btn-login):not(.hero-cta):hover {
+  color: var(--color-accent);
+}
+
+/* Headings – always use bright text */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-text);
+}
+
+/* Responsive – fluid containers and spacing */
+@media (max-width: 992px) {
+  .page-container,
+  .container {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container,
+  .container {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: var(--text-sm);
+  }
+  .page-container,
+  .container {
+    padding: var(--space-3) var(--space-2);
+  }
+}
+
+/* Tables – horizontal scroll on small screens */
+@media (max-width: 768px) {
+  .table-wrapper,
+  .films-table-wrap,
+  .tickets-table,
+  .table-custom,
+  .table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    display: block;
+  }
+}
+
+/* Bootstrap responsive helpers: keep cards/forms readable on small screens */
+@media (max-width: 600px) {
+  .card {
+    border-radius: var(--radius-md) !important;
+  }
+
+  .card .card-header {
+    padding: var(--space-4) !important;
+  }
+
+  .card .card-body {
+    padding: var(--space-4) !important;
+  }
+}
+
+/* Prevent layout overflow on small viewports */
+html {
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Utility */
+.text-muted { color: var(--color-text-muted); }
+.text-accent { color: var(--color-accent); }
+.text-primary { color: var(--color-primary); }
+.text-success { color: var(--color-success); }
+.text-error { color: var(--color-error); }
+.text-warning { color: var(--color-warning); }
+.text-strong { color: var(--color-text); font-weight: var(--font-semibold); }

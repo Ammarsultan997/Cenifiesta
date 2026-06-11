@@ -1,0 +1,58 @@
+@startuml State_Order
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 11
+skinparam stateFontSize 11
+skinparam padding 10
+skinparam StateBorderColor #1565C0
+skinparam StateBackgroundColor #E3F2FD
+skinparam ArrowColor #333333
+
+title **State Chart – Order**\nCineFiesta Web Application
+
+state "Initiated" as Initiated
+state "Pending" as Pending
+state "Completed" as Completed
+state "Canceled" as Canceled
+
+[*] --> Initiated : Start order creation
+
+Initiated --> Pending : Place order\n/place/order\n[Valid OrderInput]
+
+state Pending {
+}
+
+note right of Pending
+  - Awaiting payment (mock)
+  - Associated seats are booked
+  - Order details in OrderDetail
+end note
+
+Pending --> Completed : Payment success\n/update/order/{orderId}, Completed\n[Transaction ID]
+
+Pending --> Canceled : Cancel order\n/cancelOrder/{orderId}\n[User request]
+
+Pending --> Canceled : Payment failed/cancel\n[Mock payment error or user cancel]
+
+state Completed {
+}
+
+note right of Completed
+  - Payment confirmed
+  - Seats permanently booked
+  - Order status updated
+end note
+
+Completed --> [*] : Order fulfilled
+
+state Canceled {
+}
+
+note right of Canceled
+  - Seats released
+  - Order marked as canceled
+  - Transaction ID may be null
+end note
+
+Canceled --> [*] : Order terminated
+
+@enduml

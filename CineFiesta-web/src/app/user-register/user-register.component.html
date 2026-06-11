@@ -1,0 +1,36 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h2>Welcome to <span class="brand-highlight">CineFiesta</span></h2>
+      <p>Create an account to continue</p>
+    </div>
+    <form #userRegister="ngForm" (ngSubmit)="register(userRegister)">
+      <div class="form-group">
+        <input type="text" ngModel name="userName" id="userName" placeholder="Enter username" class="form-control" required />
+        <mat-icon class="input-icon">person</mat-icon>
+      </div>
+      <div class="form-group">
+        <input type="text" ngModel name="fullName" id="fullName" placeholder="Enter full name" class="form-control" required />
+        <mat-icon class="input-icon">badge</mat-icon>
+      </div>
+      <div class="form-group">
+        <input type="password" ngModel name="userpassword" id="userpassword" placeholder="Enter password" class="form-control" required />
+        <mat-icon class="input-icon">lock</mat-icon>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-register">
+          <mat-icon>how_to_reg</mat-icon> Register
+        </button>
+        <button type="reset" class="btn-reset">
+          <mat-icon>refresh</mat-icon> Reset
+        </button>
+      </div>
+    </form>
+    <div class="login-section">
+      <p>Already have an account?</p>
+      <button mat-raised-button color="accent" routerLink="/login">
+        Log in
+      </button>
+    </div>
+  </div>
+</div>

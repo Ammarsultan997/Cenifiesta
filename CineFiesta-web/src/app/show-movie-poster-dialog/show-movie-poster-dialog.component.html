@@ -1,0 +1,17 @@
+<div class="poster-dialog-container">
+  <div class="dialog-header">
+    <h2 class="dialog-title">Movie Poster</h2>
+    <button type="button" class="dialog-close" (click)="close()" aria-label="Close">
+      <mat-icon>close</mat-icon> Close
+    </button>
+  </div>
+  <div *ngIf="!data?.images?.length" class="no-posters">
+    <mat-icon>image_not_supported</mat-icon>
+    <p>No poster for this showtime.</p>
+  </div>
+  <mat-grid-list *ngIf="data?.images?.length" cols="2" rowHeight="1:1" gutterSize="16">
+    <mat-grid-tile *ngFor="let item of data.images" class="poster-tile">
+      <img *ngIf="getImageUrl(item)" [src]="getImageUrl(item)" alt="Movie Poster" class="poster-image" />
+    </mat-grid-tile>
+  </mat-grid-list>
+</div>

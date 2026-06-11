@@ -1,0 +1,33 @@
+.payment-card {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.payment-card--wide {
+  max-width: 640px;
+}
+
+/* Ensure headings/help text stay readable on dark theme */
+:host ::ng-deep h1 {
+  color: var(--color-text) !important;
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+}
+
+:host ::ng-deep p.text-muted {
+  color: var(--color-text-muted) !important;
+}
+
+:host ::ng-deep .policy-line {
+  color: var(--color-text-muted) !important;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 12px !important;
+}
+
+:host ::ng-deep .policy-line strong {
+  color: var(--color-text) !important;
+}

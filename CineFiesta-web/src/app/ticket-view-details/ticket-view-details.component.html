@@ -1,0 +1,54 @@
+<div class="ticket-details-container">
+  <div class="row">
+      <div class="col-md-6">
+          <div class="poster-main">
+              <img [src]="movieTicket?.moviePoster[selectedPosterIndex].url" class="main-poster" alt="Movie Poster" />
+          </div>
+          <div class="poster-thumbnails">
+              <mat-grid-list cols="4" gutterSize="10" rowHeight="1:1">
+                  <mat-grid-tile *ngFor="let file of movieTicket.moviePoster; let i = index" (click)="changeIndex(i)" class="thumbnail-tile">
+                      <img [src]="file.url" alt="Thumbnail" class="thumbnail-image" />
+                  </mat-grid-tile>
+              </mat-grid-list>
+          </div>
+      </div>
+      <div class="col-md-6">
+          <div class="ticket-info">
+              <h2 class="movie-title">{{ movieTicket?.movieName }}</h2>
+              <div class="movie-summary">
+                  <h4>Movie Summary</h4>
+                  <p>{{ movieTicket?.description }}</p>
+              </div>
+              <div class="movie-actors">
+                  <h4>Main Actors</h4>
+                  <p>{{ movieTicket?.actors }}</p>
+              </div>
+              <div class="movie-director">
+                  <h4>Director</h4>
+                  <p>{{ movieTicket?.director }}</p>
+              </div>
+              <div class="movie-showtime">
+                  <h4>Show Time</h4>
+                  <p>{{ movieTicket?.showTime | date:'medium' }}</p>
+              </div>
+              <div class="movie-salle">
+                  <h4>Salle</h4>
+                  <p>{{ movieTicket?.salle?.salleName }}</p>
+              </div>
+              <div class="movie-pricing">
+                  <h4>Pricing</h4>
+                  <p class="discounted-price"><b>{{ movieTicket?.discountedPrice | currency: "USD":"symbol" }}</b></p>
+                  <p class="actual-price"><span>{{ movieTicket?.actualPrice | currency: "USD":"symbol" }}</span></p>
+              </div>
+              <div class="action-buttons">
+                  <button mat-raised-button color="accent" class="buy-button" (click)="selectSeats(movieTicket?.ticketId)">
+                      Select Seats
+                  </button>
+                  <button mat-raised-button color="primary" class="add-to-cart-button" (click)="addToCart(movieTicket?.ticketId)">
+                      Add To Cart
+                  </button>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>

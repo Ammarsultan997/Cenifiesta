@@ -1,0 +1,18 @@
+@startuml Activity_Booking
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 10
+skinparam padding 2
+skinparam ActivityPadding 5
+
+title **Activity – Book Ticket** (CineFiesta)
+
+start
+:Browse showtimes;
+:Select showtime;
+:Select seats;
+:Reserve seats;
+:Place order;
+:Pay (or later);
+stop
+
+@enduml

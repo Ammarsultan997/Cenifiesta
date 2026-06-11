@@ -1,0 +1,74 @@
+<div class="bg">
+  <div class="hero-section text-center">
+    <h1>Now in Cinemas</h1>
+    <p>Choose a film to see showtimes and book tickets. Search by title or genre, or pick a genre to narrow the list.</p>
+  </div>
+  <div class="container">
+    <div *ngIf="loading" class="loading">Loading movies…</div>
+    <div *ngIf="!loading && movieCards.length === 0" class="no-results">No films in the catalog. Add films in Admin → Films or Add Film, then add showtimes via Add Showtimes.</div>
+    <div *ngIf="!loading && movieCards.length > 0" class="movies-filter-bar">
+      <div class="movies-search-row">
+        <mat-form-field appearance="outline" class="movies-search-field">
+          <mat-label>Search movies</mat-label>
+          <input matInput [(ngModel)]="searchText" placeholder="Title or genre (e.g. action, romance)">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="movies-genre-field">
+          <mat-label>Genre</mat-label>
+          <mat-select [(ngModel)]="selectedGenre">
+            <mat-option value="">All genres</mat-option>
+            <mat-option *ngFor="let g of genreOptions" [value]="g">{{ g }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-stroked-button type="button" class="clear-movies-filters" (click)="clearSearchFilters()" [disabled]="!searchText.trim() && !selectedGenre">
+          Clear search
+        </button>
+      </div>
+      <mat-checkbox [(ngModel)]="includePastScreened" color="primary" class="past-screened-check">
+        Also show films that were screened before — still on the schedule or no longer scheduled
+      </mat-checkbox>
+      <p class="filter-hint">By default, only titles with showtimes in the next 30 days are listed. Genre list comes from each film’s catalog tags (e.g. Action, Romance).</p>
+    </div>
+    <div *ngIf="!loading && movieCards.length > 0 && displayedMovieCards.length === 0" class="no-results">
+      <ng-container *ngIf="hasActiveSearchOrGenre(); else moviesScheduleEmpty">
+        No films match your search or genre filter. Try <strong>Clear search</strong> or choose <strong>All genres</strong>.
+      </ng-container>
+      <ng-template #moviesScheduleEmpty>
+        Nothing matches right now. Enable the option above to see films that were screened before but have no upcoming showtimes.
+      </ng-template>
+    </div>
+    <div class="movies-grid">
+      <div *ngFor="let card of displayedMovieCards" class="movie-card" (click)="goToFilmDetails(card)" tabindex="0" role="button" aria-label="View details for {{ card.movieName }}">
+        <div class="poster-wrap">
+          <img [src]="getPosterUrlForCard(card)" [alt]="card.movieName" class="poster">
+          <div class="poster-scrim"></div>
+          <div class="movie-badges">
+            <span class="badge-pill" [class.badge-pill--muted]="card.showtimeCount === 0">
+              {{ card.showtimeCount === 0 ? 'No showtimes' : (card.showtimeCount + ' showtime' + (card.showtimeCount === 1 ? '' : 's')) }}
+            </span>
+            <span class="badge-pill badge-pill--accent" *ngIf="scheduleStatusLine(card) as st">{{ st }}</span>
+          </div>
+        </div>
+        <div class="movie-card__body">
+          <h3 class="title" [title]="card.movieName">{{ card.movieName }}</h3>
+          <p class="genre-line" *ngIf="card.genre">{{ card.genre }}</p>
+          <div class="movie-meta">
+            <span class="meta-item" *ngIf="card.representativeTicket.duration">
+              <mat-icon class="meta-icon">schedule</mat-icon>
+              <span>{{ card.representativeTicket.duration }}</span>
+            </span>
+            <span class="meta-item" *ngIf="card.genre">
+              <mat-icon class="meta-icon">local_movies</mat-icon>
+              <span>View showtimes</span>
+            </span>
+          </div>
+          <p class="play-count">{{ card.showtimeCount === 0 ? 'No showtimes in the next 30 days' : 'Plays ' + card.showtimeCount + ' time' + (card.showtimeCount === 1 ? '' : 's') + ' in the next 30 days' }}</p>
+        </div>
+        <div class="movie-card__footer">
+          <span class="view-details-hint">Open film details</span>
+          <mat-icon class="chev">chevron_right</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

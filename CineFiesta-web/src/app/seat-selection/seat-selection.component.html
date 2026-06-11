@@ -1,0 +1,46 @@
+<div class="container mt-5 seat-selection-container">
+    <h2>Select Your Seats for {{ movieTicket?.movieName }}</h2>
+    <p class="venue" *ngIf="movieTicket?.salle">
+      <span *ngIf="movieTicket.salle.branch">{{ movieTicket.salle.branch.branchName }} – </span>{{ movieTicket.salle.salleName }}
+    </p>
+    <p>Date &amp; Time: {{ movieTicket?.showTime | date:'medium' }}</p>
+
+    <p class="map-hint text-muted small" *ngIf="!mapLoadError && seatRows.length">
+      Seats update every few seconds while you stay on this page so you see holds and sales for <strong>this</strong> screening only.
+    </p>
+    <div class="alert alert-warning" *ngIf="mapLoadError" role="alert">{{ mapLoadError }}</div>
+
+    <div class="seat-map" *ngIf="!mapLoadError">
+        <div class="screen">Screen</div>
+        <div class="seat-rows">
+            <div *ngFor="let row of seatRows" class="seat-row">
+                <span class="row-label">{{ row.row }}</span>
+                <div *ngFor="let seat of row.seats"
+                     class="seat"
+                     [class.selected]="selectedSeats.includes(seat.seatId)"
+                     [class.booked]="!isSeatSelectable(seat)"
+                     [class.held-by-you]="isYourHold(seat) && !selectedSeats.includes(seat.seatId)"
+                     [class.available]="isSeatSelectable(seat) && !selectedSeats.includes(seat.seatId)"
+                     (click)="toggleSeat(seat)">
+                    {{ seat.seatNumber }}
+                </div>
+            </div>
+            <p *ngIf="seatRows.length === 0 && !mapLoadError" class="no-seats-msg">No seats to display.</p>
+        </div>
+    </div>
+
+    <div class="mt-3 legend" *ngIf="!mapLoadError && seatRows.length">
+        <span class="legend-item available">Available</span>
+        <span class="legend-item held">Your hold</span>
+        <span class="legend-item selected">Selected</span>
+        <span class="legend-item booked">Taken</span>
+    </div>
+    <div class="mt-3">
+        <p *ngIf="maxSeatsMessage" class="text-warning">{{ maxSeatsMessage }}</p>
+        <p>Selected Seats: {{ selectedSeats.length }}</p>
+        <p>Total Price: {{ selectedSeats.length * (movieTicket?.discountedPrice || 0) | currency:'USD':'symbol' }}</p>
+        <button mat-raised-button color="primary" (click)="proceedToCheckout()" [disabled]="selectedSeats.length === 0">
+            Proceed to Checkout
+        </button>
+    </div>
+</div>

@@ -1,0 +1,328 @@
+/* ========== Page ========== */
+.checkout-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+  padding-bottom: var(--space-12);
+}
+
+.checkout-header {
+  margin-bottom: var(--space-8);
+}
+
+.checkout-title {
+  font-family: var(--font-heading);
+  font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin: 0 0 var(--space-2);
+  letter-spacing: -0.02em;
+}
+
+.checkout-subtitle {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* ========== Layout: two columns ========== */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.checkout-section--summary {
+  position: sticky;
+  top: var(--space-6);
+}
+
+/* ========== Section card ========== */
+.section-card {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.section-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-card);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section-card__icon {
+  color: var(--color-accent);
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.section-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.section-card__hint {
+  width: 100%;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.section-card__body {
+  padding: var(--space-5);
+  color: var(--color-text);
+}
+
+/* ========== Form ========== */
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.checkout-field {
+  width: 100%;
+}
+
+/* Phone number fields: prefix icon and clearer outline (neutral when valid, red only on error) */
+.checkout-field--phone .phone-prefix-icon {
+  color: var(--color-text-muted);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  margin-right: var(--space-2);
+}
+
+.checkout-field--phone .mat-form-field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Softer outline when not in error — avoids looking like an error state */
+.checkout-form .checkout-field--phone.mat-form-field-appearance-outline:not(.mat-form-field-invalid) .mat-form-field-outline-thick .mat-form-field-outline-gap,
+.checkout-form .checkout-field--phone.mat-form-field-appearance-outline:not(.mat-form-field-invalid) .mat-form-field-outline-thick .mat-form-field-outline-start,
+.checkout-form .checkout-field--phone.mat-form-field-appearance-outline:not(.mat-form-field-invalid) .mat-form-field-outline-thick .mat-form-field-outline-end {
+  border-color: var(--color-border);
+}
+
+.checkout-form .checkout-field--phone.mat-form-field-appearance-outline:not(.mat-form-field-invalid).mat-focused .mat-form-field-outline-thick .mat-form-field-outline-gap,
+.checkout-form .checkout-field--phone.mat-form-field-appearance-outline:not(.mat-form-field-invalid).mat-focused .mat-form-field-outline-thick .mat-form-field-outline-start,
+.checkout-form .checkout-field--phone.mat-form-field-appearance-outline:not(.mat-form-field-invalid).mat-focused .mat-form-field-outline-thick .mat-form-field-outline-end {
+  border-color: var(--color-accent);
+}
+
+.checkout-form__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.checkout-form__error mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.checkout-form__actions {
+  margin-top: var(--space-2);
+}
+
+.btn-proceed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  justify-content: center;
+  padding: var(--space-4) var(--space-6) !important;
+  font-size: var(--text-base) !important;
+  font-weight: var(--font-semibold) !important;
+  border-radius: var(--radius-md) !important;
+  transition: background var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base) !important;
+}
+
+.btn-proceed mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.btn-proceed:not([disabled]):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-proceed[disabled] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ========== Order summary table ========== */
+.summary-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0 var(--space-5);
+}
+
+.summary-table {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.summary-table th,
+.summary-table td {
+  padding: var(--space-3) var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.summary-table th {
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.summary-table tbody tr:hover {
+  background: var(--color-bg-card-hover);
+}
+
+.summary-table__movie {
+  font-weight: var(--font-medium);
+  color: var(--color-text);
+}
+
+.summary-table__time {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.summary-table__total {
+  font-weight: var(--font-semibold);
+  color: var(--color-accent);
+}
+
+/* Grand total bar */
+.summary-grand-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-md);
+}
+
+.summary-grand-total__label {
+  font-weight: var(--font-semibold);
+  font-size: var(--text-base);
+}
+
+.summary-grand-total__value {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .checkout-section--summary {
+    position: static;
+  }
+
+  /* Order summary first on small screens so user sees total before form */
+  .checkout-section--summary {
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .checkout-page {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .section-card__body {
+    padding: var(--space-4);
+  }
+
+  .summary-table-wrap {
+    margin: 0 calc(-1 * var(--space-4));
+    padding: 0 var(--space-4);
+  }
+
+  .summary-table th,
+  .summary-table td {
+    padding: var(--space-2) var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .summary-table__time {
+    white-space: normal;
+  }
+
+  .summary-grand-total {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .summary-grand-total__value {
+    font-size: var(--text-lg);
+  }
+
+}
+
+.checkout-policy-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: var(--space-5);
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(25, 118, 210, 0.06);
+  border: 1px solid rgba(25, 118, 210, 0.22);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.checkout-policy-note mat-icon {
+  color: #1976d2;
+  flex-shrink: 0;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.checkout-policy-note p {
+  margin: 0;
+}

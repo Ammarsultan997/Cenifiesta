@@ -1,0 +1,101 @@
+<div class="bg">
+  <div class="form-container">
+    <div class="form-card">
+      <div class="page-header">
+        <h1 class="page-title">{{ isEdit ? 'Edit Film' : 'Add Film' }}</h1>
+        <p class="page-description">{{ isEdit ? 'Update the film details and poster below.' : 'Add a new film to the catalog. An official poster image is required. Add showtimes after the film exists.' }}</p>
+        <button type="button" mat-stroked-button (click)="back()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon> Back to Films
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="loading-state">
+        <mat-spinner diameter="44"></mat-spinner>
+        <p>Loading film…</p>
+      </div>
+
+      <form *ngIf="!loading" #filmForm="ngForm" (ngSubmit)="onSubmit(filmForm)" class="film-form">
+        <section class="form-section">
+          <h2 class="section-title">Details</h2>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Movie Title</mat-label>
+            <input matInput [(ngModel)]="film.movieName" name="movieName" required placeholder="e.g. Dune">
+            <mat-error>Title is required</mat-error>
+          </mat-form-field>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Genre</mat-label>
+              <input matInput [(ngModel)]="film.genre" name="genre" placeholder="e.g. Sci-Fi">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Language</mat-label>
+              <input matInput [(ngModel)]="film.language" name="language" placeholder="e.g. English">
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Director</mat-label>
+            <input matInput [(ngModel)]="film.director" name="director" placeholder="e.g. Denis Villeneuve">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Actors</mat-label>
+            <input matInput [(ngModel)]="film.actors" name="actors" placeholder="e.g. Timothée Chalamet, Zendaya">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput [(ngModel)]="film.description" name="description" rows="4" placeholder="Short summary of the film"></textarea>
+          </mat-form-field>
+        </section>
+
+        <section class="form-section">
+          <h2 class="section-title">Duration</h2>
+          <div class="duration-row">
+            <mat-form-field appearance="outline" class="duration-hours">
+              <mat-label>Hours</mat-label>
+              <input matInput type="number" [(ngModel)]="durationHours" name="durationHours" min="0" max="12" step="1">
+              <mat-hint>0–12</mat-hint>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="duration-minutes">
+              <mat-label>Minutes</mat-label>
+              <input matInput type="number" [(ngModel)]="durationMinutes" name="durationMinutes" min="0" max="59" step="1">
+              <mat-hint>0–59</mat-hint>
+            </mat-form-field>
+          </div>
+          <p class="duration-hint">Shown as e.g. <strong>2h 10m</strong> on the film page. Optional.</p>
+        </section>
+
+        <section class="form-section poster-section">
+          <h2 class="section-title">Official poster <span *ngIf="!isEdit" class="required-mark">*</span></h2>
+          <p class="poster-description">{{ isEdit ? 'Current poster is shown below. Upload a new image to replace it.' : 'Required: upload at least one poster image (e.g. official one-sheet). Films cannot be created without a poster.' }}</p>
+          <p class="poster-error" *ngIf="!isEdit && filmForm.submitted && !hasNewPosterFiles()">Please choose at least one poster image.</p>
+          <div class="file-upload-box">
+            <input type="file" accept="image/*" multiple (change)="onFileSelect($event)" class="file-input" id="poster-upload">
+            <label for="poster-upload" class="file-upload-label">
+              <mat-icon>add_photo_alternate</mat-icon>
+              <span>Choose image(s)</span>
+            </label>
+          </div>
+          <div class="preview-list" *ngIf="film.moviePoster && film.moviePoster.length > 0">
+            <div class="preview-item" *ngFor="let p of film.moviePoster; let i = index">
+              <img *ngIf="getPosterItemUrl(p)" [src]="getPosterItemUrl(p)" alt="Poster" class="preview-img" loading="lazy">
+              <div *ngIf="!getPosterItemUrl(p)" class="preview-placeholder">
+                <mat-icon>image</mat-icon>
+              </div>
+              <button type="button" mat-icon-button color="warn" class="remove-poster-btn" (click)="removeImage(i)" aria-label="Remove poster">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="button" mat-stroked-button (click)="back()">Cancel</button>
+          <button type="submit" mat-raised-button color="primary" [disabled]="filmForm.invalid || submitting || (!isEdit && !hasNewPosterFiles())" class="submit-btn">
+            <mat-spinner *ngIf="submitting" diameter="20" class="btn-spinner"></mat-spinner>
+            <span *ngIf="!submitting">{{ isEdit ? 'Update Film' : 'Create Film' }}</span>
+            <span *ngIf="submitting">Saving…</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

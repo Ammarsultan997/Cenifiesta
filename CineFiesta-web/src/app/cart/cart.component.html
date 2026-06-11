@@ -1,0 +1,45 @@
+<div class="container mt-5 mb-2">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card cart-card">
+                <div class="card-header">
+                    <h1>Cart Details</h1>
+                </div>
+                <div class="card-body">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>Id</th>
+                                <th>Movie Title</th>
+                                <th>Main Actors</th>
+                                <th>Actual Price</th>
+                                <th>Discounted Price</th>
+                                <th>Action</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let c of cartDetails">
+                                <td>{{ c.cartId }}</td>
+                                <td>{{ c.movieTicket.movieName }}</td>
+                                <td>{{ c.movieTicket.actors }}</td>
+                                <td>{{ c.movieTicket.actualPrice | currency:'USD':'symbol' }}</td>
+                                <td>{{ c.movieTicket.discountedPrice | currency:'USD':'symbol' }}</td>
+                                <td>
+                                    <button mat-raised-button color="primary" (click)="proceedToCheckout(c.cartId)">
+                                        Proceed
+                                    </button>
+                                </td>
+                                <td>
+                                    <button mat-icon-button aria-label="Delete item" color="warn" (click)="delete(c.cartId)">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

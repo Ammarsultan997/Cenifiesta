@@ -1,0 +1,130 @@
+.container {
+  padding: var(--space-6) var(--space-5);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.checkout-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-6);
+}
+
+button[mat-raised-button] {
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-base);
+  font-family: var(--font-body);
+  font-weight: var(--font-semibold);
+  background: var(--color-primary) !important;
+  color: #fff !important;
+  border-radius: var(--radius-md);
+  transition: background var(--transition-base), transform var(--transition-fast);
+}
+
+button[mat-raised-button]:hover {
+  background: var(--color-primary-hover) !important;
+  transform: translateY(-1px);
+}
+
+.cart-card {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.cart-card .card-header {
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.cart-card h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  letter-spacing: -0.02em;
+}
+
+.cart-card .card-body {
+  padding: var(--space-6);
+}
+
+.table-custom {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.table-custom th {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  padding: var(--space-3) var(--space-4);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.table-custom td {
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table-custom tr:last-child td {
+  border-bottom: none;
+}
+
+.table-custom tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.table-custom tr:hover {
+  background: var(--color-bg-card-hover);
+}
+
+button[mat-icon-button] {
+  color: var(--color-error) !important;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+button[mat-icon-button]:hover {
+  color: #dc2626 !important;
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .table-custom th,
+  .table-custom td {
+    font-size: var(--text-xs);
+    padding: var(--space-2) var(--space-3);
+  }
+  .cart-card h1 {
+    font-size: var(--text-xl);
+  }
+  button[mat-raised-button] {
+    font-size: var(--text-sm);
+    padding: var(--space-2) var(--space-4);
+  }
+}
+
+@media (max-width: 576px) {
+  .table-custom {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .checkout-wrapper {
+    justify-content: center;
+  }
+}

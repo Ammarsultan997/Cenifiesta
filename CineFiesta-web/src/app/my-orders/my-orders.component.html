@@ -1,0 +1,182 @@
+<div class="container mt-5 mb-2">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="policy-banner" *ngIf="policy">
+        <mat-icon class="policy-banner__icon">policy</mat-icon>
+        <div class="policy-banner__text">
+          <strong>Booking rules</strong>
+          <span>
+            Self-service cancellation is allowed only while your showtime is at least
+            <strong>{{ policy.cancelBeforeShowtimeHours }}</strong> hour(s) away.
+            Pending orders must be paid within <strong>{{ policy.pendingExpiryMinutes }}</strong> minute(s) or they may be released automatically.
+          </span>
+        </div>
+      </div>
+
+      <div class="card order-card">
+        <div class="card-header">
+          <h1>My Order Details</h1>
+        </div>
+        <div class="card-body">
+          <p class="order-search-intro text-muted">
+            Search and summarize your bookings on the <strong>server</strong> — especially useful for large histories: filter by order number, movie title, show day, when the order was placed, seat count, and status.
+          </p>
+
+          <div class="order-search-panel">
+            <div class="order-search-grid">
+              <mat-form-field appearance="outline" class="order-search-field">
+                <mat-label>Order ID contains</mat-label>
+                <input matInput [(ngModel)]="orderIdSearch" (ngModelChange)="onFilterChanged()" name="orderIdSearch" placeholder="e.g. 42" autocomplete="off">
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="order-search-field">
+                <mat-label>Status</mat-label>
+                <mat-select [(ngModel)]="statusFilter" (selectionChange)="onFilterChanged()" name="statusFilter">
+                  <mat-option value="All">All</mat-option>
+                  <mat-option value="Completed">Completed</mat-option>
+                  <mat-option value="Pending">Pending</mat-option>
+                  <mat-option value="Canceled">Canceled</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="order-search-field order-search-field--grow">
+                <mat-label>Movie title contains</mat-label>
+                <input matInput [(ngModel)]="movieSearch" (ngModelChange)="onFilterChanged()" name="movieSearch" list="my-order-movies" placeholder="Type part of a title" autocomplete="off">
+                <datalist id="my-order-movies">
+                  <option *ngFor="let m of movieTitleSuggestions" [value]="m"></option>
+                </datalist>
+              </mat-form-field>
+            </div>
+            <div class="order-search-grid">
+              <mat-form-field appearance="outline" class="order-search-field">
+                <mat-label>Date filter</mat-label>
+                <mat-select [(ngModel)]="dateFilterKind" (selectionChange)="onFilterChanged()" name="dateFilterKind">
+                  <mat-option value="none">Any day</mat-option>
+                  <mat-option value="showDay">Show date is…</mat-option>
+                  <mat-option value="orderDay">Order placed on…</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="order-search-field">
+                <mat-label>Pick day</mat-label>
+                <input matInput type="date" [(ngModel)]="filterDate" (ngModelChange)="onFilterChanged()" name="filterDate" [disabled]="dateFilterKind === 'none'">
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="order-search-field">
+                <mat-label>Min seats</mat-label>
+                <input matInput type="number" min="0" [(ngModel)]="minSeatsInput" (ngModelChange)="onFilterChanged()" name="minSeatsInput" placeholder="Any">
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="order-search-field">
+                <mat-label>Max seats</mat-label>
+                <input matInput type="number" min="0" [(ngModel)]="maxSeatsInput" (ngModelChange)="onFilterChanged()" name="maxSeatsInput" placeholder="Any">
+              </mat-form-field>
+            </div>
+            <div class="order-search-actions">
+              <span class="status-chips">
+                <button type="button" mat-stroked-button [color]="statusFilter === 'Completed' ? 'primary' : undefined" (click)="setStatusQuick('Completed')">Completed only</button>
+                <button type="button" mat-stroked-button [color]="statusFilter === 'Pending' ? 'primary' : undefined" (click)="setStatusQuick('Pending')">Pending</button>
+                <button type="button" mat-stroked-button [color]="statusFilter === 'All' ? 'primary' : undefined" (click)="setStatusQuick('All')">All statuses</button>
+              </span>
+              <button type="button" mat-button (click)="clearFilters()">Clear filters</button>
+            </div>
+          </div>
+
+          <div class="order-search-stats" *ngIf="allOrders.length || hasActiveFilters()">
+            <mat-icon>analytics</mat-icon>
+            <div class="order-search-stats__text">
+              <span><strong>{{ allOrders.length }}</strong> order(s) matching your filters</span>
+              <span *ngIf="allOrders.length">· <strong>{{ summaryTotalSeats }}</strong> seat(s) in this view</span>
+              <span *ngIf="allOrders.length && statusFilter === 'All'">· {{ statusBreakdownLine }}</span>
+            </div>
+          </div>
+          <p class="order-search-stats order-search-stats--sub" *ngIf="summaryMovieSeatsLine">{{ summaryMovieSeatsLine }}</p>
+
+          <div class="orders-table-wrap">
+          <div class="table-responsive">
+          <table class="table table-custom orders-table">
+            <thead>
+              <tr>
+                <th>Order Id</th>
+                <th>Full Name</th>
+                <th>Full Address</th>
+                <th>Contact Number</th>
+                <th>Movie Name</th>
+                <th>Seats</th>
+                <th>Show time</th>
+                <th>Placed</th>
+                <th>Order Amount</th>
+                <th>Order Status</th>
+                <th>Cancel window</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of rows; trackBy: trackByOrderId">
+                <td>{{ r.order.orderId }}</td>
+                <td>{{ r.order.orderFullname }}</td>
+                <td>{{ r.order.orderFullAddress }}</td>
+                <td>{{ r.order.orderContactNumber }}</td>
+                <td>{{ r.order.movieTicket.movieName }}</td>
+                <td>{{ r.seatCount }}</td>
+                <td>{{ r.order.movieTicket?.showTime | date:'MMM d, y, h:mm a' }}</td>
+                <td>{{ r.order.orderDate | date:'MMM d, y, h:mm a' }}</td>
+                <td>{{ r.order.orderAmount | currency:'USD':'symbol' }}</td>
+                <td>
+                  <span *ngIf="r.order.orderStatus !== 'Pending'">{{ r.order.orderStatus }}</span>
+                  <span *ngIf="r.order.orderStatus === 'Pending'" class="pending-with-timer">
+                    <strong>Pending</strong>
+                    <span class="timer-text" [class.timer-expired]="r.pendingTimerExpired">{{ r.pendingTimerText }}</span>
+                  </span>
+                  <span *ngIf="!r.ticketActive" class="badge bg-secondary ms-1" matTooltip="This booking is no longer valid for entry. Order details are kept for your records.">Inactive ticket</span>
+                  <span *ngIf="r.refunded" class="badge bg-info text-light ms-1">Refunded</span>
+                </td>
+                <td class="cancel-window-cell">
+                  <ng-container *ngIf="r.showCancelUi; else noCancelCol">
+                    <ng-container [ngSwitch]="r.cancelState">
+                      <span *ngSwitchCase="'eligible'" class="cancel-ok">
+                        <span class="cancel-deadline">Until {{ r.cancelDeadline! | date:'MMM d, y, h:mm a' }}</span>
+                        <span class="cancel-live" *ngIf="r.cancelCountdownLive">{{ r.cancelCountdownLive }}</span>
+                      </span>
+                      <span *ngSwitchCase="'too_close'" class="cancel-blocked" [matTooltip]="r.cancelBlockedHint" matTooltipPosition="above">
+                        <mat-icon class="cancel-cell-icon">block</mat-icon> Inside {{ cancelHours() }}h cutoff
+                      </span>
+                      <span *ngSwitchCase="'show_passed'" class="cancel-blocked" [matTooltip]="r.cancelBlockedHint">
+                        <mat-icon class="cancel-cell-icon">event_busy</mat-icon> Show not eligible
+                      </span>
+                      <span *ngSwitchCase="'no_showtime'" class="cancel-unknown" [matTooltip]="r.cancelBlockedHint">
+                        <mat-icon class="cancel-cell-icon">help_outline</mat-icon> See server on cancel
+                      </span>
+                    </ng-container>
+                  </ng-container>
+                  <ng-template #noCancelCol>—</ng-template>
+                </td>
+                <td>
+                  <button mat-raised-button color="primary" routerLink="/myOrder/order-ticket-details/{{ r.order.orderId }}" class="me-2 mb-1">
+                    View Ticket
+                  </button>
+                  <button mat-raised-button color="accent" *ngIf="r.showProceedToPayment" routerLink="/payment" [queryParams]="{ orderId: r.order.orderId }" class="me-2 mb-1">
+                    Proceed to Payment
+                  </button>
+                  <button mat-raised-button color="warn" *ngIf="r.showCancelUi && r.canCancelOrder" (click)="cancelOrder(r.order.orderId)" class="mb-1">
+                    Cancel Order
+                  </button>
+                  <span *ngIf="r.showCancelUi && !r.canCancelOrder" class="cancel-inline-hint text-muted" [matTooltip]="r.cancelBlockedHint">
+                    Cancel unavailable
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="!allOrders.length" class="orders-empty">
+            <mat-icon class="orders-empty__icon">{{ hasActiveFilters() ? 'search_off' : 'receipt_long' }}</mat-icon>
+            <div class="orders-empty__title">{{ hasActiveFilters() ? 'No results' : 'No orders yet' }}</div>
+            <div class="orders-empty__text text-muted" *ngIf="hasActiveFilters()">
+              No orders match your filters. Try clearing filters or broadening the movie / date criteria.
+            </div>
+            <div class="orders-empty__text text-muted" *ngIf="!hasActiveFilters()">
+              Once you book tickets, your orders will appear here.
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

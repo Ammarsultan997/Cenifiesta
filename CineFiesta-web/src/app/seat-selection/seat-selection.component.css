@@ -1,0 +1,195 @@
+.seat-map {
+  max-width: 640px;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-4);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen {
+  text-align: center;
+  padding: var(--space-3);
+  margin-bottom: var(--space-5);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-elevated) 100%);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-semibold);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-border);
+}
+
+.seat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row-label {
+  min-width: 28px;
+  font-weight: var(--font-semibold);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.seat {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+@media (max-width: 768px) {
+  .seat-map {
+    max-width: 100%;
+    padding: 0 var(--space-2);
+  }
+  .seat-row {
+    gap: var(--space-1);
+  }
+  .row-label {
+    min-width: 22px;
+    font-size: var(--text-xs);
+  }
+  .seat {
+    width: 32px;
+    height: 32px;
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .seat {
+    width: 28px;
+    height: 28px;
+    font-size: 0.6rem;
+  }
+}
+
+.seat.available {
+  background: var(--color-bg-card);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+}
+
+.seat.available:hover {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+  transform: scale(1.05);
+}
+
+.seat.selected {
+  background: var(--color-primary);
+  color: #fff;
+  border: 1px solid var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.seat.booked {
+  background: var(--color-error-soft);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* Short reservation by you (same showtime / screen) — still selectable */
+.seat.held-by-you {
+  background: rgba(234, 179, 8, 0.22);
+  color: var(--color-text);
+  border: 1px solid rgba(234, 179, 8, 0.65);
+  cursor: pointer;
+}
+
+.seat.held-by-you:hover {
+  transform: scale(1.05);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.legend-item.available::before,
+.legend-item.held::before,
+.legend-item.selected::before,
+.legend-item.booked::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+}
+
+.legend-item.available::before {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-strong);
+}
+
+.legend-item.held::before {
+  background: rgba(234, 179, 8, 0.35);
+  border: 1px solid rgba(234, 179, 8, 0.7);
+}
+
+.legend-item.selected::before {
+  background: var(--color-primary);
+}
+
+.legend-item.booked::before {
+  background: var(--color-error-soft);
+  border: 1px solid var(--color-border);
+}
+
+.no-seats-msg {
+  text-align: center;
+  color: var(--color-text);
+  margin-top: var(--space-6);
+  font-size: var(--text-base);
+}
+
+/* Title, venue, date and summary – always readable */
+.seat-selection-container h2,
+.seat-selection-container .venue,
+.seat-selection-container .mt-3 p {
+  color: var(--color-text) !important;
+  font-weight: var(--font-medium);
+}
+
+.seat-selection-container h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-2);
+}
+
+.seat-selection-container .mt-3 p {
+  font-size: var(--text-base);
+  margin: var(--space-2) 0;
+}

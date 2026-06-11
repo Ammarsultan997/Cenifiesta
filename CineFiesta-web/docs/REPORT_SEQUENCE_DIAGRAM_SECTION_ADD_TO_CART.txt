@@ -1,0 +1,5 @@
+The figure demonstrates the flow of adding a movie showtime to the cart in the CineFiesta web application.
+
+The user selects a showtime on the schedule (e.g. on the home page) and clicks "Add to cart". The client (frontend – Angular) sends a GET request to the /addToCart/{ticketId} endpoint, including the JWT in the Authorization header so the backend can identify the current user. The backend (Spring Boot) loads the movie ticket (showtime) and the authenticated user from the database (MySQL). It creates a Cart entity linking that ticket and user, saves it to the database, and returns the created cart (e.g. 200 OK with cart data) to the client. The client then confirms to the user that the item was added, for example by showing a snackbar or toast message such as "Added to cart".
+
+The diagram shows the interaction between the user, the client (frontend – Angular), the backend (Spring Boot), and the database (MySQL), and illustrates how add-to-cart is handled in an authenticated, user-scoped manner: each cart entry is tied to a specific user and showtime, and the operation requires a valid JWT.

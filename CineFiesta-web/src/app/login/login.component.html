@@ -1,0 +1,35 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>Welcome to <span class="brand-highlight">CineFiesta</span></h2>
+      <p>Please log in to continue</p>
+    </div>
+    <div *ngIf="msg" class="error-message">
+      {{ msg }}
+    </div>
+    <form #loginForm="ngForm" (ngSubmit)="login(loginForm)">
+      <div class="form-group">
+        <input type="text" ngModel name="userName" id="userName" placeholder="Enter username" class="form-control" required />
+        <mat-icon class="input-icon">person</mat-icon>
+      </div>
+      <div class="form-group">
+        <input type="password" ngModel name="userPassword" id="userPassword" placeholder="Enter password" class="form-control" required />
+        <mat-icon class="input-icon">lock</mat-icon>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-login">
+          <mat-icon>login</mat-icon> Login
+        </button>
+        <button type="reset" class="btn-reset">
+          <mat-icon>refresh</mat-icon> Reset
+        </button>
+      </div>
+    </form>
+    <div class="register-section">
+      <p>Don't have an account?</p>
+      <button mat-raised-button color="accent" (click)="registerUser()">
+        Create an account
+      </button>
+    </div>
+  </div>
+</div>

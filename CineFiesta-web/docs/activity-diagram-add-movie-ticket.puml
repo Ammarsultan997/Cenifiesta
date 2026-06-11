@@ -1,0 +1,51 @@
+@startuml Activity_AddMovieTicket
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 11
+skinparam ActivityFontSize 11
+skinparam ActivityPadding 8
+skinparam ActivityDiamondBackgroundColor #E8F5E9
+skinparam ActivityDiamondBorderColor #2E7D32
+
+title **Activity Diagram – Add Movie Ticket**\nCineFiesta (Admin)
+
+start
+
+:Admin navigates to add ticket page;
+
+:Admin enters ticket details\n(movie name, genre, actors, etc.);
+
+:Admin selects salle;
+
+:Admin uploads movie posters;
+
+:Admin submits form;
+
+if (Form valid?) then (no)
+  :Frontend displays validation errors;
+  stop
+else (yes)
+  :Frontend prepares FormData\nwith ticket and posters;
+
+  :Frontend sends POST request\nto /movieticket/add;
+
+  :Backend authenticates JWT token;
+
+  if (User is Admin?) then (no)
+    :Backend returns 403 Forbidden;
+    :Frontend redirects to forbidden page;
+    stop
+  else (yes)
+    :Backend saves film and ticket to database;
+    :Backend saves posters to database;
+
+    :Backend returns saved ticket;
+
+    :Frontend displays success message;
+
+    :Frontend resets form;
+  endif
+endif
+
+stop
+
+@enduml

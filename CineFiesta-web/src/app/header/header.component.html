@@ -1,0 +1,73 @@
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container-fluid navbar-inner">
+    <a class="navbar-brand" routerLink="/">
+      <div class="logo-container">
+        <span class="logo-icon" aria-hidden="true">🍿</span>
+        <h1 class="brand-title">Cine<span class="brand-highlight">Fiesta</span></h1>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 nav-links-list">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+            <mat-icon>calendar_today</mat-icon> Schedule
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/movies" routerLinkActive="active">
+            <mat-icon>movie</mat-icon> Movies
+          </a>
+        </li>
+        <!-- Visible to guests + regular users, hidden for staff -->
+        <li class="nav-item" *ngIf="!userService.roleMatch(['Admin','ManagerFull','ManagerLimited'])">
+          <a class="nav-link" routerLink="/apply-manager" routerLinkActive="active">
+            <mat-icon>how_to_reg</mat-icon> Apply for Manager
+          </a>
+        </li>
+        <!-- Admin menu: Angular-controlled (no Bootstrap/Popper) -->
+        <li class="nav-item nav-item-admin" *ngIf="userService.roleMatch(['Admin','ManagerFull','ManagerLimited'])">
+          <button type="button" class="nav-link nav-link-toggle" (click)="toggleAdminMenu()" [attr.aria-expanded]="adminMenuOpen" aria-haspopup="true">
+            <mat-icon>admin_panel_settings</mat-icon> Admin
+            <span class="admin-chevron" [class.open]="adminMenuOpen">▼</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-admin" [class.show]="adminMenuOpen" role="menu">
+            <li><a class="dropdown-item" routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>dashboard</mat-icon> Dashboard</a></li>
+            <li><a class="dropdown-item" routerLink="/admin/films" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>movie</mat-icon> Films</a></li>
+            <li><a class="dropdown-item" routerLink="/admin/films/add" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>add_circle</mat-icon> Add Film</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" routerLink="/addNewTicket" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>schedule</mat-icon> Add Showtimes</a></li>
+            <li><a class="dropdown-item" routerLink="/showAllTickets" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>list</mat-icon> Showtimes</a></li>
+            <li><a class="dropdown-item" routerLink="/showAllOrder" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>shopping_cart</mat-icon> Show All Orders</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li *ngIf="userService.roleMatch(['Admin','ManagerFull'])"><a class="dropdown-item" routerLink="/admin/users" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>people</mat-icon> User Management</a></li>
+            <li *ngIf="userService.roleMatch(['Admin'])"><a class="dropdown-item" routerLink="/admin/manager-requests" routerLinkActive="active" (click)="closeAdminMenu()"><mat-icon>how_to_reg</mat-icon> Manager requests</a></li>
+          </ul>
+        </li>
+        <ng-container *ngIf="userService.roleMatch(['User', 'Admin', 'ManagerFull', 'ManagerLimited'])">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/cart" routerLinkActive="active">
+              <mat-icon>shopping_cart</mat-icon> Cart
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/myOrder" routerLinkActive="active">
+              <mat-icon>history</mat-icon> My Orders
+            </a>
+          </li>
+        </ng-container>
+      </ul>
+      <div class="navbar-auth">
+        <a *ngIf="!isLoggedIn()" routerLink="/login" class="btn btn-login" routerLinkActive="active">
+          <mat-icon>login</mat-icon> Login
+        </a>
+        <button *ngIf="isLoggedIn()" type="button" class="btn btn-logout" (click)="logout()">
+          <mat-icon>logout</mat-icon> Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>

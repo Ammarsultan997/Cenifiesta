@@ -1,0 +1,131 @@
+<div class="mock-pay">
+  <div class="mock-pay__header">
+    <mat-icon class="mock-pay__header-icon">lock</mat-icon>
+    <div>
+      <h3 class="mock-pay__title">Card payment (simulation)</h3>
+      <p class="mock-pay__subtitle">{{ subtitle }}</p>
+    </div>
+    <div class="mock-pay__amount">
+      <span class="mock-pay__amount-label">Total</span>
+      <span class="mock-pay__amount-value">{{ amount | currency:currencyCode:'symbol' }}</span>
+    </div>
+  </div>
+
+  <div class="mock-pay__flow-error" *ngIf="flowError">
+    <mat-icon>warning</mat-icon>
+    <span>{{ flowError }}</span>
+  </div>
+
+  <!-- Simulated gateway -->
+  <div class="mock-pay__sim" *ngIf="simStep >= 0 && !busy">
+    <mat-progress-bar mode="indeterminate" color="primary"></mat-progress-bar>
+    <ol class="mock-pay__sim-steps">
+      <li *ngFor="let _ of [0,1,2]; let i = index" [class.mock-pay__sim-li--active]="isStepActive(i)" [class.mock-pay__sim-li--done]="isStepDone(i)">
+        <mat-icon *ngIf="isStepDone(i)">check_circle</mat-icon>
+        <mat-icon *ngIf="isStepActive(i)">hourglass_empty</mat-icon>
+        <span>{{ simLabel(i) }}</span>
+      </li>
+    </ol>
+    <button type="button" mat-stroked-button color="warn" class="mock-pay__sim-cancel" (click)="stopAndGoBack()">Cancel payment attempt</button>
+  </div>
+
+  <!-- Final server round-trip -->
+  <div class="mock-pay__busy" *ngIf="busy">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p>Posting payment to the cinema server…</p>
+  </div>
+
+  <!-- Card + form -->
+  <div class="mock-pay__body" *ngIf="formUnlocked">
+    <div class="mock-card" [class.mock-card--visa]="cardDigits.startsWith('4')" [class.mock-card--mc]="cardDigits.startsWith('5')">
+      <div class="mock-card__shine"></div>
+      <div class="mock-card__chip"></div>
+      <div class="mock-card__brand">{{ cardBrandLabel }}</div>
+      <div class="mock-card__number">{{ cardNumberFormatted || '•••• •••• •••• ••••' }}</div>
+      <div class="mock-card__row">
+        <div class="mock-card__field">
+          <span class="mock-card__hint">Cardholder</span>
+          <span class="mock-card__value">{{ cardholderName || 'YOUR NAME' }}</span>
+        </div>
+        <div class="mock-card__field mock-card__field--exp">
+          <span class="mock-card__hint">Expires</span>
+          <span class="mock-card__value">{{ expiry || 'MM/YY' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock-pay__fields">
+      <mat-form-field appearance="outline" class="mock-pay__field mock-pay__field--full">
+        <mat-label>Card number</mat-label>
+        <mat-icon matPrefix class="mock-pay__field-icon">credit_card</mat-icon>
+        <input matInput
+               inputmode="numeric"
+               autocomplete="cc-number"
+               name="mockCardNumber"
+               [ngModel]="cardNumberFormatted"
+               (ngModelChange)="setCardNumberFromInput($event)"
+               placeholder="4242 4242 4242 4242"
+               maxlength="19"
+               [disabled]="!formUnlocked">
+        <mat-hint>Test: 4242 4242 4242 4242 (passes check)</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="mock-pay__field">
+        <mat-label>Expiry</mat-label>
+        <input matInput
+               name="mockExpiry"
+               [ngModel]="expiry"
+               (ngModelChange)="onExpiryChange($event)"
+               placeholder="MM/YY"
+               autocomplete="cc-exp"
+               maxlength="5"
+               [disabled]="!formUnlocked">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="mock-pay__field">
+        <mat-label>CVV</mat-label>
+        <input matInput
+               type="password"
+               inputmode="numeric"
+               name="mockCvv"
+               [(ngModel)]="cvv"
+               placeholder="123"
+               autocomplete="cc-csc"
+               maxlength="4"
+               [disabled]="!formUnlocked">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="mock-pay__field mock-pay__field--full">
+        <mat-label>Name on card</mat-label>
+        <input matInput
+               name="mockCardName"
+               [(ngModel)]="cardholderName"
+               autocomplete="cc-name"
+               [disabled]="!formUnlocked">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="mock-pay__field mock-pay__field--full">
+        <mat-label>Billing ZIP (optional)</mat-label>
+        <input matInput
+               name="mockZip"
+               [(ngModel)]="billingZip"
+               autocomplete="postal-code"
+               [disabled]="!formUnlocked">
+      </mat-form-field>
+
+      <mat-checkbox name="mockTerms" [(ngModel)]="agreeTerms" [disabled]="!formUnlocked" color="primary">
+        I agree to these mock payment terms (no real contract).
+      </mat-checkbox>
+    </div>
+
+    <div class="mock-pay__actions">
+      <button type="button" mat-raised-button color="primary" (click)="startCheckout()" [disabled]="!canSubmit">
+        <mat-icon>verified_user</mat-icon>
+        Pay {{ amount | currency:currencyCode:'symbol' }}
+      </button>
+      <button type="button" mat-stroked-button (click)="stopAndGoBack()" [disabled]="busy">
+        {{ simStep >= 0 ? 'Cancel' : 'Back' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,152 @@
+.ticket-details-container {
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-bg);
+  min-height: 100vh;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.poster-main {
+  height: 420px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+
+.main-poster {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
+.poster-thumbnails {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+}
+
+.thumbnail-tile {
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: transform var(--transition-base), border-color var(--transition-base);
+  cursor: pointer;
+}
+
+.thumbnail-tile:hover {
+  transform: scale(1.03);
+  border-color: var(--color-primary);
+}
+
+.thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ticket-info {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+}
+
+.movie-title {
+  font-family: var(--font-heading);
+  color: var(--color-accent);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-5);
+  text-align: center;
+}
+
+.movie-summary,
+.movie-actors,
+.movie-director,
+.movie-pricing {
+  margin-bottom: var(--space-5);
+}
+
+.movie-summary h4,
+.movie-actors h4,
+.movie-director h4,
+.movie-pricing h4 {
+  font-family: var(--font-heading);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.movie-summary p,
+.movie-actors p,
+.movie-director p {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.discounted-price {
+  color: var(--color-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+}
+
+.actual-price {
+  color: var(--color-text-dim);
+  font-size: var(--text-base);
+  text-decoration: line-through;
+  margin-left: var(--space-2);
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.buy-button,
+.add-to-cart-button {
+  min-width: 160px;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  font-family: var(--font-body);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  transition: transform var(--transition-fast), box-shadow var(--transition-base);
+}
+
+.buy-button:hover,
+.add-to-cart-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glow);
+}
+
+@media (max-width: 768px) {
+  .poster-main {
+    height: 320px;
+  }
+  .movie-title {
+    font-size: var(--text-xl);
+  }
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  .buy-button,
+  .add-to-cart-button {
+    width: 100%;
+    max-width: 280px;
+  }
+}

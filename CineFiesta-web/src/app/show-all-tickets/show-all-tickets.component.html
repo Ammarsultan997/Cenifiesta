@@ -1,0 +1,51 @@
+<div class="tickets-container">
+  <div class="tickets-card">
+    <div class="card-header">
+      <h1>Showtimes (All Tickets)</h1>
+    </div>
+    <div class="tickets-table">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Movie Title</th>
+            <th>Show time</th>
+            <th>Genre</th>
+            <th>Main Actors</th>
+            <th>Actual Price</th>
+            <th>Discounted Price</th>
+            <th>Poster</th>
+            <th>Remove</th>
+            <th>Edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let mt of ticketDetails">
+            <td>{{ mt.ticketId }}</td>
+            <td>{{ mt.movieName || '—' }}</td>
+            <td>{{ formatShowTime(mt.showTime) }}</td>
+            <td>{{ mt.genre || '—' }}</td>
+            <td>{{ mt.actors || '—' }}</td>
+            <td>{{ mt.actualPrice | currency }}</td>
+            <td>{{ mt.discountedPrice | currency }}</td>
+            <td>
+              <button mat-icon-button aria-label="View Poster" color="primary" class="action-button" (click)="showPoster(mt)">
+                <mat-icon>image</mat-icon>
+              </button>
+            </td>
+            <td>
+              <button mat-icon-button aria-label="Remove showtime" color="warn" class="action-button" (click)="confirmDeleteTicket(mt)" title="Remove this showtime">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+            <td>
+              <button mat-icon-button aria-label="Edit Ticket" color="primary" class="action-button" (click)="editTicket(mt)" title="Edit this showtime">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

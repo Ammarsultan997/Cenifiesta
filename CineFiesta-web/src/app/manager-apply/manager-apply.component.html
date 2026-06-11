@@ -1,0 +1,42 @@
+<div class="apply-wrap">
+  <h1><mat-icon>how_to_reg</mat-icon> Apply to become a manager</h1>
+  <p class="lead">
+    Submit this form if you would like back-office access. The <strong>main administrator</strong> reviews requests and assigns either
+    <strong>full</strong> manager permissions (can add other managers) or <strong>limited</strong> permissions (cannot add managers).
+  </p>
+
+  <mat-spinner *ngIf="loading" diameter="40"></mat-spinner>
+
+  <div *ngIf="!loading && pending" class="card-panel info">
+    <mat-icon>hourglass_empty</mat-icon>
+    <p>You already have a <strong>pending</strong> application submitted on {{ existing?.createdAt | date:'medium' }}.</p>
+    <p>Please wait for an administrator to review it.</p>
+    <button mat-stroked-button type="button" routerLink="/user">Back to account</button>
+  </div>
+
+  <form *ngIf="!loading && !pending" #f="ngForm" (ngSubmit)="submit(f)" class="apply-form">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Contact email</mat-label>
+      <input matInput name="email" type="email" [(ngModel)]="modelEmail" required email>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Phone (optional)</mat-label>
+      <input matInput name="phone" [(ngModel)]="modelPhone">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Why do you want to become a manager?</mat-label>
+      <textarea matInput name="motivation" rows="5" [(ngModel)]="modelMotivation" required maxlength="4000"></textarea>
+    </mat-form-field>
+
+    <p class="hint">Your account username and profile name on file will be sent with this request.</p>
+
+    <p *ngIf="errorMsg" class="error">{{ errorMsg }}</p>
+
+    <div class="actions">
+      <button mat-raised-button color="primary" type="submit" [disabled]="submitting || f.invalid">
+        {{ submitting ? 'Submitting…' : 'Submit application' }}
+      </button>
+      <button mat-button type="button" routerLink="/user">Cancel</button>
+    </div>
+  </form>
+</div>

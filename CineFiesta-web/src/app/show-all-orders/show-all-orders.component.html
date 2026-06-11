@@ -1,0 +1,112 @@
+<div class="bg">
+  <div class="container orders-container">
+    <div class="orders-card">
+      <div class="page-header">
+        <h1 class="page-title">Show All Orders</h1>
+        <p class="page-description">Search and manage customer orders. Filter by status, date range, or order ID and update order status.</p>
+      </div>
+
+      <div class="filters-section">
+        <h2 class="filters-title">Filters</h2>
+        <div class="filters-row">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Order ID</mat-label>
+            <input matInput type="number" [(ngModel)]="searchOrderId" placeholder="Optional">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Username</mat-label>
+            <input matInput [(ngModel)]="searchUserName" placeholder="Optional">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="searchStatus">
+              <mat-option value="All">All</mat-option>
+              <mat-option value="Pending">Pending</mat-option>
+              <mat-option value="Completed">Completed</mat-option>
+              <mat-option value="Canceled">Canceled</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>From date</mat-label>
+            <input matInput type="date" [(ngModel)]="searchFrom" placeholder="YYYY-MM-DD">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>To date</mat-label>
+            <input matInput type="date" [(ngModel)]="searchTo" placeholder="YYYY-MM-DD">
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="searchOrders()" [disabled]="loading" class="search-btn">
+            <mat-icon>search</mat-icon> Search
+          </button>
+        </div>
+        <div class="quick-filter-row">
+          <span class="quick-filter-label">Quick filter:</span>
+          <button mat-stroked-button [class.active]="selectedStatus === 'All'" (click)="setQuickStatus('All')">All</button>
+          <button mat-stroked-button [class.active]="selectedStatus === 'Pending'" (click)="setQuickStatus('Pending')">Pending</button>
+          <button mat-stroked-button [class.active]="selectedStatus === 'Completed'" (click)="setQuickStatus('Completed')">Completed</button>
+          <button mat-stroked-button [class.active]="selectedStatus === 'Canceled'" (click)="setQuickStatus('Canceled')">Canceled</button>
+        </div>
+      </div>
+
+      <div class="orders-summary" *ngIf="!loading && orderDetails.length >= 0">
+        <span class="orders-count">{{ orderDetails.length }} order{{ orderDetails.length === 1 ? '' : 's' }}</span>
+      </div>
+
+      <div *ngIf="loading" class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading orders…</p>
+      </div>
+
+      <div *ngIf="!loading && orderDetails.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">receipt_long</mat-icon>
+        <h3>No orders found</h3>
+        <p>Try changing filters or search criteria.</p>
+      </div>
+
+      <div *ngIf="!loading && orderDetails.length > 0" class="table-wrapper">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Movie</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Ticket</th>
+              <th>Payment</th>
+              <th>Seats</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orderDetails">
+              <td class="col-id">{{ order.orderId }}</td>
+              <td class="col-date">{{ order.orderDate | date:'short' }}</td>
+              <td class="col-movie">{{ order.movieTicket?.movieName || '—' }}</td>
+              <td class="col-customer">{{ order.orderFullname || '—' }}</td>
+              <td class="col-amount">{{ order.orderAmount | currency:'USD':'symbol' }}</td>
+              <td class="col-status">
+                <span class="status-badge" [class.status-pending]="order.orderStatus === 'Pending'" [class.status-completed]="order.orderStatus === 'Completed'" [class.status-canceled]="order.orderStatus === 'Canceled'">{{ order.orderStatus }}</span>
+              </td>
+              <td class="col-ticket">
+                <span class="ticket-badge" [class.ticket-inactive]="!ticketIsActive(order)">{{ ticketIsActive(order) ? 'Active' : 'Inactive' }}</span>
+              </td>
+              <td class="col-payment">{{ primaryPaymentStatus(order) }}</td>
+              <td class="col-seats">{{ getSeatNumbers(order) }}</td>
+              <td class="col-action">
+                <mat-form-field appearance="outline" class="status-select">
+                  <mat-label>Status</mat-label>
+                  <mat-select [(ngModel)]="order.newStatus" [name]="'status_' + order.orderId" (selectionChange)="updateOrderStatus(order, $event.value)">
+                    <mat-option value="Pending">Pending</mat-option>
+                    <mat-option value="Completed">Completed</mat-option>
+                    <mat-option value="Canceled">Canceled</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

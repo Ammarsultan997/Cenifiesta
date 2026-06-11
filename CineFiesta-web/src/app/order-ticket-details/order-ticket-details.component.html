@@ -1,0 +1,79 @@
+<div class="container mt-5 mb-4" *ngIf="!loading">
+  <div *ngIf="notFound" class="alert alert-warning">
+    Order not found or you are not authorized to view it.
+    <button mat-raised-button color="primary" (click)="backToOrders()" class="mt-2">Back to My Orders</button>
+  </div>
+
+  <div *ngIf="order && !notFound" class="card order-ticket-card">
+    <div class="card-header">
+      <h2>Ticket Details - Order #{{ order.orderId }}</h2>
+    </div>
+    <div class="card-body">
+      <div class="policy-strip" *ngIf="policy">
+        <mat-icon>schedule</mat-icon>
+        <span>
+          You may cancel from your account until <strong>{{ policy.cancelBeforeShowtimeHours }}h</strong> before showtime.
+          Pending payment window: <strong>{{ policy.pendingExpiryMinutes }} min</strong>.
+        </span>
+      </div>
+
+      <div class="alert alert-secondary inactive-ticket-banner" *ngIf="order && !ticketIsActive()" role="status">
+        <strong>Inactive ticket.</strong>
+        This booking is no longer valid for entry (for example, it was canceled or reverted by the cinema).
+        Your order details below are kept for your records.
+        <span *ngIf="hasRefundedPayment()"> Payment for this order was marked as <strong>refunded</strong> in our system.</span>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p><strong>Movie:</strong> {{ order.movieTicket?.movieName }}</p>
+          <p><strong>Show time:</strong> {{ order.movieTicket?.showTime | date:'MMM d, y, h:mm a' }}</p>
+          <p><strong>Seats:</strong> {{ getSeatNumbers() }}</p>
+          <p><strong>Amount:</strong> {{ order.orderAmount | currency:'USD':'symbol' }}</p>
+          <p><strong>Status:</strong> {{ order.orderStatus }}
+            <span *ngIf="order.orderStatus === 'Pending' && getPendingTimerText()" class="pending-timer">
+              — pay within {{ getPendingTimerText() }}
+            </span>
+          </p>
+        </div>
+        <div class="col-md-6 text-center" *ngIf="getQrImageSrc()">
+          <p class="mb-2"><strong>Your ticket (QR code)</strong></p>
+          <img [src]="getQrImageSrc()!" alt="Ticket QR Code" class="qr-image" />
+        </div>
+        <div class="col-md-6 text-center" *ngIf="!getQrImageSrc() && order.orderStatus === 'Completed' && ticketIsActive()">
+          <p class="text-muted">QR code will appear here once generated.</p>
+        </div>
+        <div class="col-md-6 text-center" *ngIf="!getQrImageSrc() && order.orderStatus !== 'Completed' && ticketIsActive()">
+          <p class="text-muted">Complete your payment to receive a digital ticket with QR code.</p>
+          <button mat-raised-button color="primary" routerLink="/payment" [queryParams]="{ orderId: order.orderId }" class="mt-2">
+            Proceed to Payment
+          </button>
+        </div>
+        <div class="col-md-6 text-center" *ngIf="!getQrImageSrc() && !ticketIsActive()">
+          <p class="text-muted">No digital ticket is available for this order.</p>
+        </div>
+      </div>
+
+      <div class="cancel-panel" *ngIf="showCancelSection()">
+        <h3 class="cancel-panel__title">Self-service cancellation</h3>
+        <p *ngIf="canCancel()" class="cancel-panel__ok">
+          <span *ngIf="cancelCountdown()">{{ cancelCountdown() }}.</span>
+          Use the button below if you need to release these seats.
+        </p>
+        <p *ngIf="!canCancel()" class="cancel-panel__block" [matTooltip]="cancelHint()" matTooltipPosition="above">
+          {{ cancelHint() || 'Cancellation is not available for this order.' }}
+        </p>
+        <button mat-stroked-button color="warn" *ngIf="canCancel()" (click)="cancelOrder()" [disabled]="cancelBusy">
+          Cancel this booking
+        </button>
+      </div>
+
+      <button mat-raised-button color="primary" (click)="backToOrders()">Back to My Orders</button>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-5 text-center" *ngIf="loading">
+  <mat-spinner diameter="40"></mat-spinner>
+  <p class="mt-2">Loading ticket details...</p>
+</div>

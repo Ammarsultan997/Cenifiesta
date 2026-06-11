@@ -1,0 +1,31 @@
+@startuml CalculateOrderTotal_Activity
+' Clean draw.io style: crisp lines, no sketch effect
+skinparam backgroundColor white
+skinparam defaultFontSize 20
+skinparam shadowing false
+skinparam roundCorner 5
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor black
+skinparam ArrowColor black
+skinparam DiamondBackgroundColor white
+skinparam DiamondBorderColor black
+
+title Calculate order total
+
+start
+
+:Get number of selected seats;
+:Get price per ticket for showtime;
+
+if (Seats selected and price available?) then (yes)
+  :Calculate total as number of seats times price per ticket;
+  :Format total as currency;
+  :Display grand total on checkout;
+else (no)
+  :Set total to zero;
+  :Display zero or hide total;
+endif
+
+stop
+
+@enduml

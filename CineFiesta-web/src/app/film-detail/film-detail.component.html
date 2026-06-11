@@ -1,0 +1,145 @@
+<div class="bg">
+  <div class="container film-detail-container">
+    <div *ngIf="loading" class="loading">Loading film details…</div>
+    <div *ngIf="!loading && notFound" class="not-found">
+      <h2>Film not found</h2>
+      <p>We couldn't find "{{ movieName }}".</p>
+      <button type="button" class="btn-back" (click)="goBackToMovies()">Back to Movies</button>
+    </div>
+    <div *ngIf="!loading && ticket" class="film-detail">
+      <button type="button" class="btn-back top" (click)="goBackToMovies()">← Back to Movies</button>
+      <div class="detail-row">
+        <div class="poster-cell">
+          <div class="poster-wrap">
+            <img [src]="getPosterUrlForTicket(ticket)" [alt]="movieName" class="poster">
+          </div>
+        </div>
+        <div class="info-cell">
+          <h1 class="film-title">{{ ticket.movieName }}</h1>
+          <p class="play-count" *ngIf="showtimeCount > 0">Plays <strong>{{ showtimeCount }}</strong> time{{ showtimeCount === 1 ? '' : 's' }} in the next 30 days</p>
+          <p class="play-count no-showtimes" *ngIf="showtimeCount === 0">No showtimes in the next 30 days. Check back later or add showtimes in Admin → Add Showtimes.</p>
+          <div class="meta" *ngIf="ticket.genre"><span class="label">Genre:</span> {{ ticket.genre }}</div>
+          <div class="meta" *ngIf="ticket.director"><span class="label">Director:</span> {{ ticket.director }}</div>
+          <div class="meta" *ngIf="ticket.actors"><span class="label">Cast:</span> {{ ticket.actors }}</div>
+          <div class="meta" *ngIf="ticket.language"><span class="label">Language:</span> {{ ticket.language }}</div>
+          <div class="meta" *ngIf="ticket.duration"><span class="label">Duration:</span> {{ ticket.duration }}</div>
+          <div class="description" *ngIf="ticket.description">
+            <h3>Description</h3>
+            <p>{{ ticket.description }}</p>
+          </div>
+
+          <section class="ratings-panel" *ngIf="hasExternalRatings()">
+            <h3>Ratings from major sites</h3>
+            <p class="ratings-disclaimer">Figures below are curated for this demo (typical of IMDb, Rotten Tomatoes &amp; Metacritic). They are not fetched live from those services.</p>
+            <div class="ratings-grid">
+              <div class="rating-card" *ngIf="film?.imdbRating != null">
+                <span class="rating-source">IMDb</span>
+                <span class="rating-value">{{ film?.imdbRating }}<small>/10</small></span>
+                <a class="rating-link" [href]="imdbSearchUrl()" target="_blank" rel="noopener noreferrer">Search on IMDb ↗</a>
+              </div>
+              <div class="rating-card" *ngIf="film?.rottenTomatoesCritics">
+                <span class="rating-source">Rotten Tomatoes (critics)</span>
+                <span class="rating-value rt">{{ film?.rottenTomatoesCritics }}</span>
+                <a class="rating-link" [href]="rottenTomatoesSearchUrl()" target="_blank" rel="noopener noreferrer">Search on Rotten Tomatoes ↗</a>
+              </div>
+              <div class="rating-card" *ngIf="film?.rottenTomatoesAudience">
+                <span class="rating-source">Rotten Tomatoes (audience)</span>
+                <span class="rating-value rt">{{ film?.rottenTomatoesAudience }}</span>
+              </div>
+              <div class="rating-card" *ngIf="film?.metacriticScore != null">
+                <span class="rating-source">Metacritic</span>
+                <span class="rating-value mc">{{ film?.metacriticScore }}<small>/100</small></span>
+                <a class="rating-link" [href]="metacriticSearchUrl()" target="_blank" rel="noopener noreferrer">Search on Metacritic ↗</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="ratings-panel live-omdb-panel" *ngIf="filmId != null">
+            <h3>Live ratings (OMDb)</h3>
+            <p class="ratings-disclaimer" *ngIf="liveRatingsLoading">Loading latest scores…</p>
+            <ng-container *ngIf="!liveRatingsLoading && liveRatings">
+              <p class="ratings-disclaimer" *ngIf="!liveRatings.available">{{ liveRatings.message }}</p>
+              <p class="ratings-disclaimer" *ngIf="liveRatings.available && !hasLiveOmdbScores()">No scores returned for this title on OMDb.</p>
+              <p class="ratings-disclaimer" *ngIf="liveRatings.available && hasLiveOmdbScores()">Fetched live via OMDb (title match). Rotten Tomatoes audience score is often omitted in their API.</p>
+              <div class="ratings-grid" *ngIf="liveRatings.available && hasLiveOmdbScores()">
+                <div class="rating-card" *ngIf="liveRatings.imdbRating != null">
+                  <span class="rating-source">IMDb</span>
+                  <span class="rating-value">{{ liveRatings.imdbRating }}<small>/10</small></span>
+                  <a class="rating-link" [href]="imdbSearchUrl()" target="_blank" rel="noopener noreferrer">Search on IMDb ↗</a>
+                </div>
+                <div class="rating-card" *ngIf="liveRatings.rottenTomatoesCritics">
+                  <span class="rating-source">Rotten Tomatoes (critics)</span>
+                  <span class="rating-value rt">{{ liveRatings.rottenTomatoesCritics }}</span>
+                  <a class="rating-link" [href]="rottenTomatoesSearchUrl()" target="_blank" rel="noopener noreferrer">Search on Rotten Tomatoes ↗</a>
+                </div>
+                <div class="rating-card" *ngIf="liveRatings.rottenTomatoesAudience">
+                  <span class="rating-source">Rotten Tomatoes (audience)</span>
+                  <span class="rating-value rt">{{ liveRatings.rottenTomatoesAudience }}</span>
+                </div>
+                <div class="rating-card" *ngIf="liveRatings.metacriticScore != null">
+                  <span class="rating-source">Metacritic</span>
+                  <span class="rating-value mc">{{ liveRatings.metacriticScore }}<small>/100</small></span>
+                  <a class="rating-link" [href]="metacriticSearchUrl()" target="_blank" rel="noopener noreferrer">Search on Metacritic ↗</a>
+                </div>
+              </div>
+            </ng-container>
+          </section>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" (click)="goToSchedule()" *ngIf="showtimeCount > 0">See showtimes &amp; book</button>
+            <button type="button" class="btn-secondary" (click)="goToSchedule()" *ngIf="showtimeCount === 0">Check schedule</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="viewer-reviews" *ngIf="reviewsData">
+        <h2>Viewer reviews</h2>
+        <p class="viewer-summary" *ngIf="reviewsData.viewerReviewCount > 0">
+          Average <strong>{{ reviewsData.viewerAverageStars | number:'1.1-1' }}</strong> / 5 from <strong>{{ reviewsData.viewerReviewCount }}</strong> review(s).
+        </p>
+        <p class="viewer-summary muted" *ngIf="reviewsData.viewerReviewCount === 0">No viewer reviews yet — be the first.</p>
+
+        <div class="review-form-card" *ngIf="userAuthService.isLoggedIn()">
+          <h3>Your review</h3>
+          <p class="hint">1–5 stars and a short comment. You can update your review anytime (one per account per film).</p>
+          <div class="star-picker">
+            <button type="button" class="star-btn" *ngFor="let i of [1,2,3,4,5]"
+                    [class.active]="newReviewStars >= i"
+                    (click)="setStarRating(i)"
+                    [disabled]="reviewSubmitting">
+              <mat-icon>{{ newReviewStars >= i ? 'star' : 'star_border' }}</mat-icon>
+            </button>
+            <span class="star-label">{{ newReviewStars }} / 5</span>
+          </div>
+          <mat-form-field appearance="outline" class="review-text-field">
+            <mat-label>Comment</mat-label>
+            <textarea matInput rows="4" name="reviewComment" [(ngModel)]="newReviewComment" [disabled]="reviewSubmitting" placeholder="What did you think?"></textarea>
+          </mat-form-field>
+          <button type="button" mat-raised-button color="primary" (click)="submitReview()" [disabled]="reviewSubmitting">
+            Post review
+          </button>
+        </div>
+
+        <div class="login-prompt" *ngIf="!userAuthService.isLoggedIn()">
+          <p><a routerLink="/login">Log in</a> or <a routerLink="/register">register</a> to add your star rating and comment.</p>
+        </div>
+
+        <ul class="review-list">
+          <li *ngFor="let r of reviewsData.reviews" class="review-item">
+            <div class="review-head">
+              <span class="review-author">{{ r.fullName || r.userName }}</span>
+              <span class="review-stars" aria-label="{{ r.stars }} stars">
+                <ng-container *ngFor="let i of [1,2,3,4,5]">
+                  <mat-icon *ngIf="i <= r.stars" class="star-filled">star</mat-icon>
+                  <mat-icon *ngIf="i > r.stars" class="star-muted">star_border</mat-icon>
+                </ng-container>
+              </span>
+              <span class="review-date">{{ formatReviewDate(r.createdAt) }}</span>
+            </div>
+            <p class="review-body">{{ r.comment }}</p>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>

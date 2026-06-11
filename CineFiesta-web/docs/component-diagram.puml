@@ -1,0 +1,95 @@
+@startuml CineFiesta_Component_Diagram
+!theme plain
+skinparam componentStyle uml2
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 45
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1
+
+title **CineFiesta** – Component Diagram\n(Movie Ticket Booking Web Application)
+
+' ==================== FRONTEND ====================
+package "Frontend" as Frontend #E3F2FD {
+  component [Client] as Client
+  component [Admin] as Admin
+}
+
+' ==================== BACKEND SERVICES (SPRING BOOT) ====================
+package "Backend Services (Spring Boot)" as Backend #F5F5F5 {
+
+  component [Role Service] as RoleService
+  component [Payment Service] as PaymentService
+  component [Salle Service] as SalleService
+  component [Order Service] as OrderService
+  component [Cart Service] as CartService
+  component [Seat Service] as SeatService
+  component [Movie Ticket Service] as MovieTicketService
+  component [Film Service] as FilmService
+  component [Branch Service] as BranchService
+  component [Poster Service] as PosterService
+  component [Dashboard Service] as DashboardService
+
+  package "Security" as Security #FFF8E1 {
+    component [User Service] as UserService
+    component [Jwt Service] as JwtService
+  }
+}
+
+' ==================== DATABASE ====================
+database "CineFiesta DB\n(MySQL)" as DB #E0E0E0
+
+' ==================== FRONTEND → BACKEND (labeled) ====================
+Client --> UserService : /login / register\nmanage account / logout
+Client --> MovieTicketService : browse movie tickets\nbrowse showtimes
+Client --> CartService : add to cart\nfetch cart / checkout
+Client --> OrderService : place order\nview my orders\ncancel order
+Client --> SeatService : view seats\nreserve / release / validate
+Client --> PaymentService : complete payment
+Client --> FilmService : browse films
+Client --> BranchService : view branches
+Client --> PosterService : view poster images
+
+Admin --> RoleService : manage roles
+Admin --> SalleService : manage salles\nview salles
+Admin --> MovieTicketService : manage tickets\nadd / bulk / delete showtimes
+Admin --> UserService : manage users
+Admin --> OrderService : view all orders\nupdate order status
+Admin --> FilmService : manage films
+Admin --> BranchService : manage branches
+Admin --> PosterService : upload posters
+Admin --> DashboardService : view dashboard stats
+
+' ==================== BACKEND INTER-SERVICE (labeled) ====================
+PaymentService --> OrderService : update order status
+OrderService --> CartService : fetch ticket details
+OrderService --> UserService : fetch user details
+OrderService --> SeatService : book seats
+OrderService --> JwtService : user context
+CartService --> MovieTicketService : fetch ticket details
+CartService --> UserService : fetch user details
+MovieTicketService --> FilmService : film for showtime
+MovieTicketService --> SalleService : salle for showtime
+FilmService --> PosterService : poster images
+UserService --> JwtService : authenticate / token
+DashboardService --> OrderService : aggregate stats
+DashboardService --> MovieTicketService : ticket stats
+
+' ==================== BACKEND → DATABASE ====================
+RoleService --> DB : persist
+PaymentService --> DB : persist
+SalleService --> DB : persist
+OrderService --> DB : persist
+CartService --> DB : persist
+SeatService --> DB : persist
+MovieTicketService --> DB : persist
+FilmService --> DB : persist
+BranchService --> DB : persist
+PosterService --> DB : persist
+DashboardService --> DB : query
+UserService --> DB : persist
+JwtService --> DB : load user
+
+@enduml

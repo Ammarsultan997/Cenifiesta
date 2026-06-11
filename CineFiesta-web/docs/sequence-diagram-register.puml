@@ -1,0 +1,19 @@
+@startuml Register_Sequence
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontSize 11
+
+title **Register** – CineFiesta
+
+actor User
+participant "Angular" as FE
+participant "Spring Boot" as BE
+database "MySQL" as DB
+
+User -> FE : Fill form (username, password, etc.) → Register
+FE -> BE : POST /registerNewUser { user }
+BE -> DB : Save new User (with default role)
+DB --> BE : User saved
+BE --> FE : 200 User
+FE --> User : Redirect to /login
+
+@enduml
